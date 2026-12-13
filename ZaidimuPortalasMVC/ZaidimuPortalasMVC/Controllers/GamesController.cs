@@ -1,12 +1,15 @@
-﻿using Microsoft.AspNetCore.Mvc;
+using Microsoft.AspNetCore.Mvc;
+using Microsoft.AspNetCore.Authorization;
+using Microsoft.AspNetCore.Identity;
+using Microsoft.EntityFrameworkCore;
 using ZaidimuPortalasMVC.Data;
 using ZaidimuPortalasMVC.Models;
+using System.Diagnostics;
 
 namespace ZaidimuPortalasMVC.Controllers
 {
-    public class GamesController : Controller
+    public class GamesController(ApplicationDbContext _context, UserManager<IdentityUser> _userManager) : Controller
     {
-        // Displays all games
         public IActionResult Index()
         {
             var games = SampleData.Games;
@@ -14,7 +17,6 @@ namespace ZaidimuPortalasMVC.Controllers
             return View(games);
         }
 
-        // Displays information about one specific game
         public IActionResult Details(int id)
         {
             var game = SampleData.Games.FirstOrDefault(g => g.Id == id);
@@ -31,145 +33,6 @@ namespace ZaidimuPortalasMVC.Controllers
             ViewBag.Reviews = reviews;
 
             return View(game);
-        }
-
-        // Opens the review creation page
-        [HttpGet]
-        public IActionResult CreateReview(int id)
-        {
-            var game = SampleData.Games.FirstOrDefault(g => g.Id == id);
-
-            if (game == null)
-            {
-                return NotFound();
-            }
-
-            var review = new Review
-            {
-                GameId = game.Id,
-                GameName = game.Pavadinimas
-            };
-
-            return View(review);
-        }
-
-
-        // Saves the new review
-        [HttpPost]
-        [ValidateAntiForgeryToken]
-        public IActionResult CreateReview(Review review)
-        {
-            var game = SampleData.Games.FirstOrDefault(g => g.Id == review.GameId);
-
-            if (game == null)
-            {
-                return NotFound();
-            }
-
-            if (review.Rating < 1 || review.Rating > 10)
-            {
-                ModelState.AddModelError("Rating", "Įvertinimas turi būti nuo 1 iki 10.");
-                return View(review);
-            }
-
-            review.Id = SampleData.Reviews.Max(r => r.Id) + 1;
-            review.GameName = game.Pavadinimas;
-            review.CreatedAt = DateTime.Now;
-
-            SampleData.Reviews.Add(review);
-
-            return RedirectToAction("Details", new { id = game.Id });
-        }
-
-        // Opens the review editing page
-        [HttpGet]
-        public IActionResult EditReview(int id)
-        {
-            var review = SampleData.Reviews.FirstOrDefault(r => r.Id == id);
-
-            if (review == null)
-            {
-                return NotFound();
-            }
-
-            return View(review);
-        }
-
-
-        // Saves the edited review
-        [HttpPost]
-        [ValidateAntiForgeryToken]
-        public IActionResult EditReview(Review updatedReview)
-        {
-            var review = SampleData.Reviews.FirstOrDefault(r => r.Id == updatedReview.Id);
-
-            if (review == null)
-            {
-                return NotFound();
-            }
-
-            if (updatedReview.Rating < 1 || updatedReview.Rating > 10)
-            {
-                ModelState.AddModelError("Rating", "Įvertinimas turi būti nuo 1 iki 10.");
-                return View(updatedReview);
-            }
-
-            review.Username = updatedReview.Username;
-            review.Rating = updatedReview.Rating;
-            review.Text = updatedReview.Text;
-
-            return RedirectToAction("Details", new { id = review.GameId });
-        }
-
-        // Opens the report page
-        [HttpGet]
-        public IActionResult ReportReview(int id)
-        {
-            var review = SampleData.Reviews.FirstOrDefault(r => r.Id == id);
-
-            if (review == null)
-            {
-                return NotFound();
-            }
-
-            var complaint = new Complaint
-            {
-                ReviewId = review.Id
-            };
-
-            return View(complaint);
-        }
-
-
-        // Saves the report
-        [HttpPost]
-        [ValidateAntiForgeryToken]
-        public IActionResult ReportReview(Complaint complaint)
-        {
-            var review = SampleData.Reviews.FirstOrDefault(r => r.Id == complaint.ReviewId);
-
-            if (review == null)
-            {
-                return NotFound();
-            }
-
-            complaint.Id = SampleData.Complaints.Count + 1;
-            complaint.CreatedAt = DateTime.Now;
-
-            SampleData.Complaints.Add(complaint);
-
-            return RedirectToAction("Details", new { id = review.GameId });
-        }
-
-        
-
-        public IActionResult Recommendations()
-        {
-            var recommendations = SampleData.Games
-                .Where(g => g.Id == 4 || g.Id == 4)
-                .ToList();
-
-            return View(recommendations);
         }
 
         [HttpGet]
@@ -219,5 +82,143 @@ namespace ZaidimuPortalasMVC.Controllers
             return RedirectToAction("Details", new { id = game.Id });
         }
 
+        [Authorize]
+        public IActionResult PersonalList()
+        {
+            // Gauname prisijungusio naudotojo ID
+            var userId = _userManager.GetUserId(User);
+
+            // Gauname šio naudotojo išsaugotų žaidimų ID
+            var gameIds = _context.PersonalGameEntries
+                .Where(x => x.UserId == userId)
+                .Select(x => x.GameId)
+                .ToList();
+
+            // Pagal ID atrenkame žaidimus
+            var games = SampleData.Games
+                .Where(g => gameIds.Contains(g.Id))
+                .ToList();
+
+            return View("~/Views/PersonalList/Index.cshtml", games);
+        }
+
+        [Authorize]
+        public IActionResult EditPersonalEntry()
+        {
+            var userId = _userManager.GetUserId(User);
+
+            var gameIds = _context.PersonalGameEntries
+                .Where(x => x.UserId == userId)
+                .Select(x => x.GameId)
+                .ToList();
+
+            var games = SampleData.Games
+                .Where(g => gameIds.Contains(g.Id))
+                .ToList();
+
+            return View("~/Views/PersonalList/Edit.cshtml", games);
+        }
+
+        [HttpPost]
+        [Authorize]
+        [ValidateAntiForgeryToken]
+        public async Task<IActionResult> Add(int gameId)
+        {
+            // 1. Gauname prisijungusio naudotojo ID
+            var userId = _userManager.GetUserId(User);
+
+            if (userId == null)
+            {
+                return Challenge();
+            }
+
+            // 2. Patikriname, ar toks žaidimas egzistuoja
+            var game = SampleData.Games
+                .FirstOrDefault(g => g.Id == gameId);
+
+            if (game == null)
+            {
+                return NotFound();
+            }
+
+            // 3. Patikriname, ar naudotojas jau turi šį žaidimą
+            bool alreadyExists = _context.PersonalGameEntries
+                .Any(x => x.UserId == userId && x.GameId == gameId);
+
+            if (alreadyExists)
+            {
+                TempData["Error"] = "Žaidimas jau yra sąraše.";
+                return RedirectToAction(nameof(Index));
+            }
+            if (!alreadyExists)
+            {
+                // 4. Sukuriame naują asmeninio sąrašo įrašą
+                var entry = new PersonalGameEntry
+                {
+                    UserId = userId,
+                    GameId = gameId
+                };
+
+                // 5. Išsaugome duomenų bazėje
+                _context.PersonalGameEntries.Add(entry);
+                await _context.SaveChangesAsync();
+            }
+
+            // 6. Grįžtame į žaidimų katalogą
+            return RedirectToAction("Index", "Games");
+        }
+
+        [HttpPost]
+        [Authorize]
+        [ValidateAntiForgeryToken]
+        public async Task<IActionResult> Remove(int gameId)
+        {
+            // Gauname prisijungusio naudotojo ID
+            var userId = _userManager.GetUserId(User);
+
+            if (userId == null)
+            {
+                return Challenge();
+            }
+
+            // Surandame žaidimą naudotojo asmeniniame sąraše
+            var entry = await _context.PersonalGameEntries
+                .FirstOrDefaultAsync(x =>
+                    x.UserId == userId &&
+                    x.GameId == gameId);
+
+            if (entry == null)
+            {
+                return NotFound();
+            }
+
+            // Pašaliname įrašą iš duomenų bazės
+            _context.PersonalGameEntries.Remove(entry);
+            await _context.SaveChangesAsync();
+
+            // Grįžtame į asmeninį sąrašą
+            return RedirectToAction(nameof(EditPersonalEntry));
+        }
+
+        public IActionResult Home()
+        {
+            return View("~/Views/Home/Index.cshtml");
+        }
+
+        public IActionResult Privacy()
+        {
+            return View("~/Views/Home/Privacy.cshtml");
+        }
+
+        [ResponseCache(Duration = 0, Location = ResponseCacheLocation.None, NoStore = true)]
+        public IActionResult Error()
+        {
+            return View(new ErrorViewModel { RequestId = Activity.Current?.Id ?? HttpContext.TraceIdentifier });
+        }
+
+        public IActionResult Sync()
+        {
+            return View("~/Views/GameSync/Index.cshtml");
+        }
     }
 }

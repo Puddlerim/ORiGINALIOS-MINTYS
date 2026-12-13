@@ -102,4 +102,9 @@ public class FriendsController(
         return View(similarUsers.OrderByDescending(
             u => u.SimilarityPercentage).ToList());
     }
+    [HttpGet]
+    public IActionResult Notifications()
+    {
+        return View("~/Views/Home/Notifications.cshtml");
+    }
 }

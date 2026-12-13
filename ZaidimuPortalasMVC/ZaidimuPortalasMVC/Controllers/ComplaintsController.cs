@@ -1,4 +1,5 @@
 using Microsoft.AspNetCore.Mvc;
+using Microsoft.AspNetCore.Authorization;
 using ZaidimuPortalasMVC.Data;
 using ZaidimuPortalasMVC.Models;
 
@@ -75,6 +76,45 @@ namespace ZaidimuPortalasMVC.Controllers
             TempData["Success"] = "Skundas atmestas.";
 
             return RedirectToAction("Index");
+        }
+        [Authorize]
+        [HttpGet]
+        public IActionResult ReportReview(int id)
+        {
+            var review = SampleData.Reviews.FirstOrDefault(r => r.Id == id);
+
+            if (review == null)
+            {
+                return NotFound();
+            }
+
+            var complaint = new Complaint
+            {
+                ReviewId = review.Id
+            };
+
+            return View("~/Views/Games/ReportReview.cshtml", complaint);
+        }
+
+        [Authorize]
+        [HttpPost]
+        [ValidateAntiForgeryToken]
+        public IActionResult ReportReview(Complaint complaint)
+        {
+            var review = SampleData.Reviews.FirstOrDefault(r => r.Id == complaint.ReviewId);
+
+            if (review == null)
+            {
+                return NotFound();
+            }
+
+            complaint.Id = SampleData.Complaints.Select(c => c.Id).DefaultIfEmpty(0).Max() + 1;
+            complaint.Username = User.Identity?.Name ?? string.Empty;
+            complaint.CreatedAt = DateTime.Now;
+
+            SampleData.Complaints.Add(complaint);
+
+            return RedirectToAction("Details", "Games", new { id = review.GameId });
         }
     }
 }
