@@ -1,2 +1,140 @@
+@using ZaidimuPortalasMVC.Controllers
 @model List<Game>
-<h1>Rekomenduojami žaidimai</h1><p>Pagal jūsų žanrus, žaidimo laiką, kūrėjus, leidėjus ir įvertinimus.</p>@if(Model.Count==0){<p>Rekomendacijų kol kas nėra. Papildykite asmeninį sąrašą.</p>}<div class="grid">@foreach(var g in Model){<partial name="~/Views/Games/_GameCard.cshtml" model="g"/>}</div><a class="btn btn-secondary mt-3" asp-controller="Games" asp-action="Index">Grįžti į katalogą</a>
+
+@{
+    ViewData["Title"] = "Rekomenduojami žaidimai";
+
+    var recommendations = ViewBag.Recommendations
+        as List<RecommendationsController.Recommendation>
+        ?? new();
+}
+
+<h1>Rekomenduojami žaidimai</h1>
+
+<p>Žaidimų rekomendacijos pagal asmeninio sąrašo duomenis.</p>
+
+@if (Model.Count == 0)
+{
+    <p>Rekomenduojamų žaidimų nerasta.</p>
+}
+
+<div class="grid">
+    @foreach (var g in Model)
+    {
+        var recommendation = recommendations
+            .FirstOrDefault(r => r.GameId == g.Id);
+
+        <article class="card game-item">
+
+            @if (Uri.TryCreate(g.VirselioUrl,
+                UriKind.Absolute, out var cover)
+                && cover.Scheme == "https")
+            {
+                <img class="game-cover"
+                     src="@g.VirselioUrl"
+                     alt="@g.Pavadinimas"
+                     loading="lazy"/>
+            }
+            else
+            {
+                <div class="art">
+                    <span>@g.Pavadinimas</span>
+                </div>
+            }
+
+            <div class="cardbody">
+
+                <h3>@g.Pavadinimas</h3>
+
+                <p>@string.Join(" · ", g.Zanrai)</p>
+
+                @if (recommendation != null)
+                {
+                    <hr/>
+
+                    @if (recommendation.Standard)
+                    {
+                        <p>
+                            Rekomenduojama pagal žaidimų
+                            populiarumą portale.
+                        </p>
+                    }
+                    else
+                    {
+                        @if (recommendation.SimilarGames.Count > 0)
+                        {
+                            <strong>
+                                Jau žaisti panašūs žaidimai:
+                            </strong>
+
+                            <ul>
+                                @foreach (var name in
+                                    recommendation.SimilarGames)
+                                {
+                                    <li>@name</li>
+                                }
+                            </ul>
+                        }
+
+                        @if (recommendation.CommonGenres.Count > 0)
+                        {
+                            <p>
+                                <strong>Bendri žanrai:</strong>
+                                @string.Join(", ",
+                                    recommendation.CommonGenres)
+                            </p>
+                        }
+
+                        @if (recommendation.CommonDevelopers.Count > 0)
+                        {
+                            <p>
+                                <strong>Bendri kūrėjai:</strong>
+                                @string.Join(", ",
+                                    recommendation.CommonDevelopers)
+                            </p>
+                        }
+
+                        @if (recommendation.CommonPublishers.Count > 0)
+                        {
+                            <p>
+                                <strong>Bendri leidėjai:</strong>
+                                @string.Join(", ",
+                                    recommendation.CommonPublishers)
+                            </p>
+                        }
+                    }
+                }
+
+                <div class="actions">
+
+                    <a class="btn btn-primary"
+                       asp-controller="Games"
+                       asp-action="Details"
+                       asp-route-id="@g.Id">
+                        Peržiūrėti
+                    </a>
+
+                    <form asp-controller="Games"
+                          asp-action="Add"
+                          method="post">
+
+                        <input type="hidden"
+                               name="gameId"
+                               value="@g.Id"/>
+
+                        <button class="btn btn-secondary">
+                            Pridėti į sąrašą
+                        </button>
+
+                    </form>
+                </div>
+            </div>
+        </article>
+    }
+</div>
+
+<a class="btn btn-secondary mt-3"
+   asp-controller="Games"
+   asp-action="Index">
+    Grįžti į katalogą
+</a>
