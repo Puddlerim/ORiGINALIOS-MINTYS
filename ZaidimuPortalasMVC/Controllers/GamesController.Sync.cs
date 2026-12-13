@@ -42,6 +42,31 @@ public partial class GamesController
         return names;
     }
 
+    private static bool HasPc(JsonElement game)
+    {
+        return RawArray(game, "platforms")
+            .Concat(RawArray(game, "parent_platforms"))
+            .Any(wrapper =>
+                wrapper.TryGetProperty("platform", out var p) &&
+                (string.Equals(RawText(p, "name"), "PC", StringComparison.OrdinalIgnoreCase) ||
+                 string.Equals(RawText(p, "slug"), "pc", StringComparison.OrdinalIgnoreCase)))
+            || RawArray(game, "platforms").Any(wrapper =>
+                wrapper.TryGetProperty("platform", out var p) &&
+                p.TryGetProperty("id", out var id) &&
+                id.ValueKind == JsonValueKind.Number &&
+                id.TryGetInt32(out var value) && value == 4);
+    }
+
+    private static int EnsurePc(System.Data.IDbConnection c, System.Data.IDbTransaction tx)
+    {
+        var pcId = c.QueryFirstOrDefault<int>(
+            "SELECT id_Platforma FROM Platformos WHERE pavadinimas='PC' ORDER BY id_Platforma LIMIT 1", transaction: tx);
+        if (pcId != 0) return pcId;
+        c.Execute(@"INSERT INTO Platformos (pavadinimas, gamintojas, isleidimoData)
+                    VALUES ('PC', '-', '1981-08-12')", transaction: tx);
+        return c.QuerySingle<int>("SELECT LAST_INSERT_ID()", transaction: tx);
+    }
+
     [Authorize(Roles = "administratorius"), HttpPost]
     public async Task<IActionResult> ImportRawg(
         [FromServices] IHttpClientFactory factory,
@@ -64,10 +89,11 @@ public partial class GamesController
         int checkedCount = 0;
         int added = 0;
         int skipped = 0;
-        int preserved = 0;
+        int updated = 0;
         int failed = 0;
 
         var addedNames = new List<string>();
+        var updatedNames = new List<string>();
 
         string? error = null;
 
@@ -76,6 +102,14 @@ public partial class GamesController
 
         try
         {
+            // Papildomas tik platformų katalogas, ne esamų žaidimų ryšiai.
+            using (var connection = database.Open())
+            using (var transaction = connection.BeginTransaction())
+            {
+                EnsurePc(connection, transaction);
+                transaction.Commit();
+            }
+
             for (int page = 1; checkedCount < target; page++)
             {
                 using var list = JsonDocument.Parse(
@@ -151,12 +185,22 @@ public partial class GamesController
                               FOR UPDATE",
                             new { name, released }, tx);
 
-                        if (id != 0)
+                        // Jei redaktorius pervadino žaidimą, ieškoma pagal
+                        // nepakitusį viršelį ir išleidimo datą.
+                        var sourceCover = Limit(RawText(g, "background_image") ??
+                                                RawText(item, "background_image"));
+                        if (id == 0 && sourceCover != "-")
                         {
-                            tx.Commit();
-                            preserved++;
-                            continue;
+                            var matches = c.Query<int>(
+                                @"SELECT id_Zaidimas FROM Zaidimai
+                                  WHERE virselioURL=@sourceCover
+                                    AND isleidimoData=@released FOR UPDATE",
+                                new { sourceCover, released }, tx).ToList();
+                            if (matches.Count == 1)
+                                id = matches[0];
                         }
+
+                        bool existing = id != 0;
 
                         var publisher = c.QueryFirstOrDefault<int>(
                             @"SELECT id_Leidejas
@@ -179,8 +223,7 @@ public partial class GamesController
                         var description = Limit(
                             RawText(g, "description_raw"));
 
-                        var cover = Limit(
-                            RawText(g, "background_image"));
+                        var cover = sourceCover;
 
                         var website = Limit(
                             RawText(g, "website"));
@@ -190,45 +233,62 @@ public partial class GamesController
                             ? Limit(RawText(rating, "name"))
                             : "-";
 
-                        c.Execute(
-                            @"INSERT INTO Zaidimai
-                            (
-                                pavadinimas,
-                                aprasymas,
-                                isleidimoData,
-                                amziausReitingas,
-                                virselioURL,
-                                atnaujinimoData,
-                                oficialiSvetaine,
-                                zaidejuSkaicius,
-                                fk_Leidejasid_Leidejas
-                            )
-                            VALUES
-                            (
-                                @name,
-                                @description,
-                                @released,
-                                @age,
-                                @cover,
-                                CURDATE(),
-                                @website,
-                                0,
-                                @publisher
-                            )",
-                            new
-                            {
-                                name,
-                                description,
-                                released,
-                                age,
-                                cover,
-                                website,
-                                publisher
-                            }, tx);
+                        if (existing)
+                        {
+                            c.Execute(@"UPDATE Zaidimai SET
+                                pavadinimas=@name, aprasymas=@description,
+                                isleidimoData=@released, amziausReitingas=@age,
+                                virselioURL=@cover, atnaujinimoData=CURDATE(),
+                                oficialiSvetaine=@website,
+                                fk_Leidejasid_Leidejas=@publisher
+                                WHERE id_Zaidimas=@id",
+                                new { id, name, description, released, age,
+                                      cover, website, publisher }, tx);
+                            c.Execute("DELETE FROM ZaidimoZanrai WHERE fk_Zaidimasid_Zaidimas=@id", new { id }, tx);
+                            c.Execute("DELETE FROM ZaidimoKurejai WHERE fk_Zaidimasid_Zaidimas=@id", new { id }, tx);
+                        }
+                        else
+                        {
+                            c.Execute(
+                                @"INSERT INTO Zaidimai
+                                (
+                                    pavadinimas,
+                                    aprasymas,
+                                    isleidimoData,
+                                    amziausReitingas,
+                                    virselioURL,
+                                    atnaujinimoData,
+                                    oficialiSvetaine,
+                                    zaidejuSkaicius,
+                                    fk_Leidejasid_Leidejas
+                                )
+                                VALUES
+                                (
+                                    @name,
+                                    @description,
+                                    @released,
+                                    @age,
+                                    @cover,
+                                    CURDATE(),
+                                    @website,
+                                    0,
+                                    @publisher
+                                )",
+                                new
+                                {
+                                    name,
+                                    description,
+                                    released,
+                                    age,
+                                    cover,
+                                    website,
+                                    publisher
+                                }, tx);
 
-                        id = c.QuerySingle<int>(
-                            "SELECT LAST_INSERT_ID()",
-                            transaction: tx);
+                            id = c.QuerySingle<int>(
+                                "SELECT LAST_INSERT_ID()",
+                                transaction: tx);
+                        }
 
                         var genreIds = new HashSet<int>();
 
@@ -302,7 +362,7 @@ public partial class GamesController
                             new Dictionary<string, int?>(
                                 StringComparer.OrdinalIgnoreCase);
 
-                        foreach (var wrapper in RawArray(g, "platforms"))
+                        foreach (var wrapper in RawArray(item, "platforms").Concat(RawArray(g, "platforms")))
                         {
                             if (!wrapper.TryGetProperty(
                                 "platform", out var platform))
@@ -323,22 +383,41 @@ public partial class GamesController
                                 && y <= 2100
                                     ? y : null;
 
-                            platforms[pn] = year;
+                            if (pn.Equals("PC", StringComparison.OrdinalIgnoreCase) && !year.HasValue)
+                                year = 1981;
+
+                            if (!platforms.TryGetValue(pn, out var previousYear) || year.HasValue)
+                                platforms[pn] = year;
+
                         }
 
+                        if (HasPc(g) || HasPc(item))
+                            platforms["PC"] = 1981;
+
+                        // Pirma surenkami visi atpažinti platformų ID.
                         var platformIds = new HashSet<int>();
 
                         foreach (var (pn, year) in platforms)
                         {
-                            var pid = c.QueryFirstOrDefault<int>(
-                                @"SELECT id_Platforma FROM Platformos
-                                  WHERE pavadinimas=@pn",
-                                new { pn }, tx);
+                            var pid = pn.Equals("PC", StringComparison.OrdinalIgnoreCase)
+                                ? EnsurePc(c, tx)
+                                : c.QueryFirstOrDefault<int>(
+                                    @"SELECT id_Platforma FROM Platformos
+                                      WHERE pavadinimas=@pn",
+                                    new { pn }, tx);
 
-                            if (pid == 0 && year.HasValue)
+                            if (pid == 0)
                             {
-                                var date = new DateTime(
-                                    year.Value, 1, 1);
+                                DateTime? date = pn.ToLowerInvariant() switch
+                                {
+                                    "nintendo switch" => new DateTime(2017, 3, 3),
+                                    "playstation 4" => new DateTime(2013, 11, 15),
+                                    "playstation 5" => new DateTime(2020, 11, 12),
+                                    "xbox one" => new DateTime(2013, 11, 22),
+                                    "xbox series s/x" => new DateTime(2020, 11, 10),
+                                    _ => year.HasValue ? new DateTime(year.Value, 1, 1) : null
+                                };
+                                if (!date.HasValue) continue;
 
                                 c.Execute(
                                     @"INSERT INTO Platformos
@@ -355,23 +434,31 @@ public partial class GamesController
                                     transaction: tx);
                             }
 
-                            if (pid != 0 && platformIds.Add(pid))
-                            {
-                                c.Execute(
-                                    @"INSERT INTO ZaidimoPlatformos
-                                    (
-                                        fk_Zaidimasid_Zaidimas,
-                                        fk_Platformaid_Platforma
-                                    )
-                                    VALUES(@id,@pid)",
-                                    new { id, pid }, tx);
-                            }
+                            if (pid != 0) platformIds.Add(pid);
+                        }
+
+                        // Jei API nepateikė tinkamų platformų, seni ryšiai lieka.
+                        if (platformIds.Count > 0)
+                        {
+                            if (existing && platformIds.Count == platforms.Count)
+                                c.Execute("DELETE FROM ZaidimoPlatformos WHERE fk_Zaidimasid_Zaidimas=@id", new { id }, tx);
+                            foreach (var pid in platformIds)
+                                c.Execute(@"INSERT IGNORE INTO ZaidimoPlatformos
+                                    (fk_Zaidimasid_Zaidimas, fk_Platformaid_Platforma)
+                                    VALUES(@id,@pid)", new { id, pid }, tx);
                         }
 
                         tx.Commit();
-
-                        added++;
-                        addedNames.Add(name);
+                        if (existing)
+                        {
+                            updated++;
+                            updatedNames.Add(name);
+                        }
+                        else
+                        {
+                            added++;
+                            addedNames.Add(name);
+                        }
                     }
                     catch (MySqlConnector.MySqlException ex)
                     {
@@ -397,6 +484,11 @@ public partial class GamesController
                     break;
             }
         }
+        catch (MySqlConnector.MySqlException ex)
+        {
+            Console.WriteLine($"RAWG DB: {ex.Message}");
+            error = "Nepavyko paruošti platformų katalogo.";
+        }
         catch (HttpRequestException ex)
         {
             error = ex.StatusCode.HasValue
@@ -413,13 +505,14 @@ public partial class GamesController
             error = "RAWG pateikė netinkamus duomenis.";
         }
 
-        if (error == null && added == 0)
+        if (error == null && added == 0 && updated == 0)
             error = "Naujų žaidimų duomenų nerasta.";
 
         ViewBag.Added = added;
         ViewBag.Skipped = skipped;
         ViewBag.Checked = checkedCount;
-        ViewBag.Protected = preserved;
+        ViewBag.Updated = updated;
+        ViewBag.UpdatedNames = updatedNames;
         ViewBag.Failed = failed;
         ViewBag.AddedNames = addedNames;
         ViewBag.ImportError = error;

@@ -1,4 +1,8 @@
 @model ZaidimuPortalasMVC.Models.Game
+@inject ZaidimuPortalasMVC.Data.PortalDb Db
+@{
+    var accounts = Db.Query<ZaidimuPortalasMVC.Models.User>("SELECT id_Naudotojas Id, slapyvardis UserName, paskyrosNuotraukosURL AvatarUrl, matomumas IsPublic FROM Naudotojai").ToDictionary(a => a.UserName, StringComparer.OrdinalIgnoreCase);
+}
 
 @{
     ViewData["Title"] = Model.Pavadinimas;
@@ -45,7 +49,10 @@ else
     @foreach (var review in ViewBag.Reviews)
     {
         <div class="panel">
-            <h3>@review.Username</h3>
+            <div class="d-flex gap-2 align-items-center mb-2">
+                <partial name="_AccountAvatar" model="@(accounts.GetValueOrDefault((string)review.Username) ?? new User { UserName = (string)review.Username })" />
+                @if (accounts.TryGetValue((string)review.Username, out var author) && author.IsPublic) { <h3><a asp-controller="Friends" asp-action="Details" asp-route-id="@author.Id">@review.Username</a></h3> } else { <h3>@review.Username</h3> }
+            </div>
 
             <p><strong>Įvertinimas:</strong> @review.Rating / 10</p>
 

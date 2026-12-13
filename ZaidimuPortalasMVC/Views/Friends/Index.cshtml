@@ -1,4 +1,8 @@
 @model IReadOnlyList<FriendViewModel>
+@inject ZaidimuPortalasMVC.Data.PortalDb Db
+@{
+    var accounts = Db.Query<ZaidimuPortalasMVC.Models.User>("SELECT id_Naudotojas Id, slapyvardis UserName, paskyrosNuotraukosURL AvatarUrl, matomumas IsPublic FROM Naudotojai").ToDictionary(a => a.UserName, StringComparer.OrdinalIgnoreCase);
+}
 @{
     ViewData["Title"] = "Mano draugai";
 }
@@ -25,10 +29,12 @@
             @foreach (var friend in Model)
             {
                 <li class="list-group-item d-flex flex-wrap gap-3 align-items-center justify-content-between p-3">
-                    <div>
-                        <h2 class="h5 mb-1">@friend.DisplayName</h2>
-                        <span class="text-muted">@friend.Username</span>
+                    <div class="d-flex align-items-center gap-3">
+                        <partial name="_AccountAvatar" model="@(accounts.GetValueOrDefault(friend.Username) ?? new User { UserName = friend.Username })" />
+                        <div><h2 class="h5 mb-1">@friend.DisplayName</h2>
+                        <span class="text-muted">@friend.Username</span></div>
                     </div>
+                    <a class="btn btn-primary" asp-controller="Friends" asp-action="Details" asp-route-id="@friend.Id">Peržiūrėti paskyrą</a>
                     <a asp-controller="Friends" asp-action="Remove" asp-route-id="@friend.Id"
                        class="btn btn-outline-danger" aria-label="Pašalinti draugą: @friend.DisplayName">Pašalinti draugą</a>
                 </li>

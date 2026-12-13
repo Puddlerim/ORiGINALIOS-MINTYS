@@ -1,0 +1,15 @@
+@model ZaidimuPortalasMVC.Models.User
+@{
+    var initial = string.IsNullOrWhiteSpace(Model.UserName) ? "?" : Model.UserName.Substring(0, 1).ToUpperInvariant();
+}
+<span style="display:inline-grid;place-items:center;vertical-align:middle;width:48px;height:48px;flex-shrink:0;border-radius:50%;overflow:hidden;background:#6C596E;color:white;font-weight:bold;">
+    @if (Uri.TryCreate(Model.AvatarUrl, UriKind.Absolute, out var avatar) && avatar.Scheme == "https")
+    {
+        <img src="@Model.AvatarUrl" alt="Paskyros nuotrauka" style="width:100%;height:100%;object-fit:cover;" onerror="this.style.display='none';this.nextElementSibling.style.display='inline';" />
+        <span style="display:none">@initial</span>
+    }
+    else
+    {
+        @initial
+    }
+</span>

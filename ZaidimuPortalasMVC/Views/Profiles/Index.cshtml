@@ -1,2 +1,19 @@
 @model List<ZaidimuPortalasMVC.Models.User>
-<h1>Naudotojų paskyros</h1>@foreach(var a in Model){<div class="card p-3 mb-2"><a asp-controller="Friends" asp-action="Details" asp-route-id="@a.Id">@a.UserName</a><p>@a.Description</p></div>}
+@{ ViewData["Title"] = "Naudotojų paskyros"; }
+<h1>Naudotojų paskyros</h1>
+@if (Model.Count == 0) { <p>Naudotojų nerasta.</p> }
+@foreach (var a in Model)
+{
+    <article class="panel mb-3">
+        <div class="d-flex align-items-center gap-3 mb-3">
+            <partial name="_AccountAvatar" model="a" />
+            <div><h3 class="mb-0">@a.UserName</h3><span>@a.FirstName</span></div>
+        </div>
+        <p>@a.Description</p>
+        <a class="btn btn-primary" asp-controller="Friends" asp-action="Details" asp-route-id="@a.Id">Peržiūrėti paskyrą</a>
+        <form asp-controller="Friends" asp-action="Invite" method="post" class="d-inline-block">
+            <input type="hidden" name="id" value="@a.Id" />
+            <button type="submit" class="btn btn-secondary">Kviesti draugauti</button>
+        </form>
+    </article>
+}

@@ -1,2 +1,53 @@
 @model ZaidimuPortalasMVC.Models.User
-<h1>@Model.UserName</h1><p>@Model.Description</p>@if(!string.IsNullOrEmpty(Model.AvatarUrl)){<img src="@Model.AvatarUrl" width="120" alt="Paskyros nuotrauka"/>}<form asp-controller="Friends" asp-action="Invite" method="post"><input type="hidden" name="id" value="@Model.Id"/><label>Žinutė</label><input name="message" maxlength="255" class="form-control"/><button class="btn btn-primary">Siųsti kvietimą draugauti</button></form>
+@inject ZaidimuPortalasMVC.Data.PortalDb Db
+@{
+    ViewData["Title"] = Model.UserName;
+    var entries = Model.IsPublic ? Db.Entries(Model.Id) : new List<PersonalGameEntry>();
+    var games = Model.IsPublic ? Db.Games().Where(g => entries.Any(e => e.GameId == g.Id)).OrderBy(g => g.Pavadinimas).ToList() : new List<Game>();
+    var reviews = Model.IsPublic ? Db.Query<Review>(ZaidimuPortalasMVC.Data.PortalDb.ReviewSql + " WHERE a.fk_Naudotojasid_Naudotojas=@id AND a.busena<>'istrintas' ORDER BY a.paskelbimoData DESC", new { id = Model.Id }) : new List<Review>();
+}
+@if (!Model.IsPublic)
+{
+    <h1>Privati paskyra</h1>
+}
+else
+{
+    <section class="panel">
+        <div class="d-flex align-items-center gap-3 mb-3">
+            <partial name="_AccountAvatar" model="Model" />
+            <div><h1>@Model.UserName</h1><p>@Model.FirstName</p></div>
+        </div>
+        <p>@Model.Description</p>
+        <p>Registracijos data: @Model.RegisteredAt.ToString("yyyy-MM-dd")</p>
+        <form asp-controller="Friends" asp-action="Invite" method="post">
+            <input type="hidden" name="id" value="@Model.Id" />
+            <label for="message">Žinutė (neprivaloma)</label>
+            <input id="message" name="message" maxlength="255" class="form-control mb-2" />
+            <button type="submit" class="btn btn-primary">Siųsti kvietimą draugauti</button>
+        </form>
+    </section>
+    <section class="panel mt-3">
+        <h2>Žaidimų sąrašas (@games.Count)</h2>
+        @if (games.Count == 0) { <p>Žaidimų sąrašas tuščias.</p> }
+        @foreach (var game in games)
+        {
+            var entry = entries.First(e => e.GameId == game.Id);
+            <div class="d-flex gap-3 align-items-center border-bottom py-3">
+                <partial name="_ListCover" model="game" />
+                <div><a asp-controller="Games" asp-action="Details" asp-route-id="@game.Id">@game.Pavadinimas</a><p class="mb-0">@entry.DisplayStatus · @entry.PlayTime val.</p></div>
+            </div>
+        }
+    </section>
+    <section class="panel mt-3">
+        <h2>Atsiliepimai (@reviews.Count)</h2>
+        @if (reviews.Count == 0) { <p>Atsiliepimų nėra.</p> }
+        @foreach (var review in reviews)
+        {
+            <article class="border-bottom py-3">
+                <a asp-controller="Games" asp-action="Details" asp-route-id="@review.GameId">@review.GameName</a> · @review.Rating/10
+                @if (review.HasSpoilers) { <details><summary>Yra spoilerių</summary><p>@review.Text</p></details> } else { <p>@review.Text</p> }
+            </article>
+        }
+    </section>
+}
+<a asp-controller="Friends" asp-action="Users" class="btn btn-secondary mt-3">Grįžti į naudotojų paskyras</a>

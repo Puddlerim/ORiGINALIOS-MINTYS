@@ -1,51 +1,31 @@
 @model List<ZaidimuPortalasMVC.Models.Game>
 @{
-    ViewData["Title"] = "Asmeninio sąrašo statistika";
+    ViewData["Title"] = "Mano žaidimų statistika";
+    var genres = Model.SelectMany(g => g.Zanrai.Where(z => !string.IsNullOrWhiteSpace(z) && z.Trim() != "-").Select(z => z.Trim()).Distinct(StringComparer.OrdinalIgnoreCase)).GroupBy(z => z, StringComparer.OrdinalIgnoreCase).OrderByDescending(g => g.Count()).ThenBy(g => g.Key).ToList();
+    var colors = new[] { "#9B668A", "#77A0A9", "#6C596E", "#6F7D8C", "#B9A5A9" };
 }
-
-<div class="container mt-4">
-
-    <h1>Mano žaidimų statistika</h1>
-    <hr />
-
-    <p>Čia pateikiama viso asmeninio žaidimų sąrašo statistika.</p>
-
-    <div class="row mt-4">
-
-        <div class="col-md-4 mb-3">
-            <div class="card shadow-sm">
-                <div class="card-body text-center">
-                    <h5>Žaidimų skaičius</h5>
-                    <h2>@Model.Count</h2>
-                </div>
-            </div>
-        </div>
-
-        <div class="col-md-4 mb-3">
-            <div class="card shadow-sm">
-                <div class="card-body text-center">
-                    <h5>Bendras žaidimo laikas</h5>
-                    <h2>@ViewBag.Total</h2>
-                </div>
-            </div>
-        </div>
-
-        <div class="col-md-4 mb-3">
-            <div class="card shadow-sm">
-                <div class="card-body text-center">
-                    <h5>Vidutinis žaidimo laikas</h5>
-                    <h2>@ViewBag.Average.ToString("0.##")</h2>
-                </div>
-            </div>
-        </div>
-
-    </div>
-
-    <a asp-controller="Games"
-       asp-action="PersonalList"
-       class="btn btn-secondary mt-3">
-        Grįžti į mano žaidimų sąrašą
-    </a>
-
+<h1>Mano žaidimų statistika</h1>
+<div class="row g-3 my-3">
+    <div class="col-md-4"><div class="panel h-100"><p>Žaidimų skaičius</p><h2>@Model.Count</h2></div></div>
+    <div class="col-md-4"><div class="panel h-100"><p>Bendras žaidimo laikas</p><h2>@ViewBag.Total val.</h2></div></div>
+    <div class="col-md-4"><div class="panel h-100"><p>Vidutinis žaidimo laikas</p><h2>@(Convert.ToDouble(ViewBag.Average).ToString("0.##")) val.</h2></div></div>
 </div>
-<h3>Žanrai</h3>@foreach(var item in (Dictionary<string,int>)ViewBag.Genres){<p>@item.Key: @item.Value</p>}
+<section class="panel">
+    <h2>Žanrai</h2>
+    @if (genres.Count == 0) { <p>Žanrų statistikos duomenų nėra.</p> }
+    else
+    {
+        for (int i = 0; i < genres.Count; i++)
+        {
+            var genre = genres[i];
+            var percent = 100.0 * genre.Count() / Model.Count;
+            var style = "width:" + percent.ToString("0.##", System.Globalization.CultureInfo.InvariantCulture) + "%;background:" + colors[i % colors.Length] + ";";
+            <div class="mb-3">
+                <div class="d-flex justify-content-between mb-1"><strong>@genre.Key</strong><span>@genre.Count() / @Model.Count · @percent.ToString("0.#") %</span></div>
+                <div class="progress" style="height:14px;"><div class="progress-bar" style="@style"></div></div>
+            </div>
+        }
+        <small>Vienas žaidimas gali priklausyti keliems žanrams.</small>
+    }
+</section>
+<a asp-controller="Games" asp-action="PersonalList" class="btn btn-secondary mt-3">Grįžti į mano žaidimų sąrašą</a>

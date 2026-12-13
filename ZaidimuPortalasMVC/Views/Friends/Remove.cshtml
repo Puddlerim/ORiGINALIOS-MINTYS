@@ -1,4 +1,8 @@
 @model RemoveFriendViewModel
+@inject ZaidimuPortalasMVC.Data.PortalDb Db
+@{
+    var accounts = Db.Query<ZaidimuPortalasMVC.Models.User>("SELECT id_Naudotojas Id, slapyvardis UserName, paskyrosNuotraukosURL AvatarUrl, matomumas IsPublic FROM Naudotojai").ToDictionary(a => a.UserName, StringComparer.OrdinalIgnoreCase);
+}
 @{
     ViewData["Title"] = "Draugo pašalinimo patvirtinimas";
 }
@@ -8,6 +12,7 @@
     <div class="card shadow-sm">
         <div class="card-body p-4">
             <h1 class="h3">Draugo pašalinimo patvirtinimas</h1>
+            <partial name="_AccountAvatar" model="@(accounts.GetValueOrDefault(Model.Username) ?? new User { UserName = Model.Username })" />
             <p class="mt-3">Ar tikrai norite pašalinti <strong>@Model.DisplayName (@Model.Username)</strong> iš draugų sąrašo?</p>
             <p class="text-muted" id="password-help">Patvirtinkite veiksmą įvesdami savo paskyros slaptažodį.</p>
 

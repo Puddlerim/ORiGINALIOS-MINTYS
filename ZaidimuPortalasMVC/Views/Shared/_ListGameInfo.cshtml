@@ -1,0 +1,12 @@
+@model ZaidimuPortalasMVC.Models.Game
+<div class="d-flex flex-wrap gap-3 align-items-start mb-3">
+    <partial name="_ListCover" model="Model" />
+    <div style="flex:1;min-width:200px;">
+        <h3><a asp-controller="Games" asp-action="Details" asp-route-id="@Model.Id">@Model.Pavadinimas</a></h3>
+        <p class="mb-1"><strong>Žanrai:</strong> @string.Join(", ", Model.Zanrai)</p>
+        <p class="mb-1"><strong>Platformos:</strong> @string.Join(", ", Model.Platformos)</p>
+        <p class="mb-1"><strong>Kūrėjas:</strong> @Model.Kurejas · <strong>Leidėjas:</strong> @Model.Leidejas</p>
+        <p class="mb-1"><strong>Išleidimo data:</strong> @(Model.IsleidimoData?.ToString("yyyy-MM-dd") ?? "-") · <strong>Amžiaus reitingas:</strong> @Model.AmziausReitingas</p>
+        <details><summary>Daugiau informacijos</summary><p>@Model.Aprasymas</p><p>Oficiali svetainė: @Model.OficialiSvetaine</p><p>Žaidėjų skaičius: @Model.ZaidejuSkaicius</p><p>Atnaujinta: @Model.AtnaujinimoData?.ToString("yyyy-MM-dd")</p></details>
+    </div>
+</div>
