@@ -53,20 +53,20 @@
                                 Savaitinis žaidimas
                             </a>
                         </li>
-                        <li class="nav-item">
+                        @if(User.IsInRole("administratorius")){<li class="nav-item">
                             <a class="nav-link text-dark"
                                asp-controller="Games"
                                asp-action="Sync">
                                 Žaidimų API
                             </a>
-                        </li>
-                        <li class="nav-item">
+                        </li>}
+                        @if(User.IsInRole("administratorius")){<li class="nav-item">
                             <a class="nav-link text-dark"
                                asp-controller="Complaints"
                                asp-action="Index">
                                 Skundai
                             </a>
-                        </li>
+                        </li>}
                     </ul>
                     <partial name="_LoginPartial" />
                 </div>
@@ -75,7 +75,8 @@
     </header>
     <div class="container">
         <main role="main" class="pb-3">
-            @RenderBody()
+            @if(TempData["Error"] is string msg){<div class="alert alert-warning">@msg</div>}
+@RenderBody()
         </main>
     </div>
 

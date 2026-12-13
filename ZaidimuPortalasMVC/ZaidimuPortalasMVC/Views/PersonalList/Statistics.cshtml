@@ -25,7 +25,7 @@
             <div class="card shadow-sm">
                 <div class="card-body text-center">
                     <h5>Bendras žaidimo laikas</h5>
-                    <h2>Dar neskaičiuojama</h2>
+                    <h2>@ViewBag.Total</h2>
                 </div>
             </div>
         </div>
@@ -34,7 +34,7 @@
             <div class="card shadow-sm">
                 <div class="card-body text-center">
                     <h5>Vidutinis žaidimo laikas</h5>
-                    <h2>Dar neskaičiuojama</h2>
+                    <h2>@ViewBag.Average.ToString("0.##")</h2>
                 </div>
             </div>
         </div>
@@ -48,3 +48,4 @@
     </a>
 
 </div>
+<h3>Žanrai</h3>@foreach(var item in (Dictionary<string,int>)ViewBag.Genres){<p>@item.Key: @item.Value</p>}

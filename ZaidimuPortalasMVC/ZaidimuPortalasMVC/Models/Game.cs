@@ -4,19 +4,19 @@ namespace ZaidimuPortalasMVC.Models
     {
         public int Id { get; set; }
 
-        public string Pavadinimas { get; set; }
+        public string Pavadinimas { get; set; } = string.Empty;
 
-        public string Aprasymas { get; set; }
+        public string Aprasymas { get; set; } = string.Empty;
 
         public DateTime IsleidimoData { get; set; }
 
-        public string Kurejas { get; set; }
+        public string Kurejas { get; set; } = string.Empty;
 
-        public string Leidejas { get; set; }
+        public string Leidejas { get; set; } = string.Empty;
 
-        public string AmziausReitingas { get; set; }
+        public string AmziausReitingas { get; set; } = string.Empty;
 
-        public string VirselioUrl { get; set; }
+        public string VirselioUrl { get; set; } = string.Empty;
 
         public List<string> Zanrai { get; set; } = new();
 

@@ -1,9 +1,16 @@
--- Vykdyti tik PO MariaDB migracijų, kai sukurtos lentelės.
--- ID sutampa su esamu SampleData.Games prototipu.
-INSERT INTO Games (Id, Pavadinimas, Aprasymas, IsleidimoData, Kurejas, Leidejas, AmziausReitingas, VirselioUrl, ZaidejuSkaicius)
-VALUES
-(1, 'The Witcher 3: Wild Hunt', 'Atviro pasaulio RPG.', '2015-05-19', 'CD Projekt Red', 'CD Projekt', 'PEGI 18', NULL, 0),
-(2, 'Elden Ring', 'Veiksmo RPG.', '2022-02-25', 'FromSoftware', 'Bandai Namco', 'PEGI 16', NULL, 0),
-(3, 'Counter-Strike 2', 'Daugelio žaidėjų šaudyklė.', '2023-09-27', 'Valve', 'Valve', 'PEGI 18', NULL, 0),
-(4, 'League of Legends', 'Komandinis strateginis žaidimas.', '2009-10-27', 'Riot Games', 'Riot Games', 'PEGI 12', NULL, 0)
-ON DUPLICATE KEY UPDATE Id = VALUES(Id);
+-- Tik demonstraciniai katalogo duomenys. Vykdyti vieną kartą tuščioje DB.
+START TRANSACTION;
+INSERT INTO Leidejai(pavadinimas) VALUES('Valve');
+SET @publisher=LAST_INSERT_ID();
+INSERT INTO Kurejai(vardas,pavarde) VALUES('Valve','Corporation');
+SET @developer=LAST_INSERT_ID();
+INSERT INTO Zanrai(pavadinimas) VALUES('Puzzle');
+SET @genre=LAST_INSERT_ID();
+INSERT INTO Platformos(pavadinimas,gamintojas,isleidimoData) VALUES('PC','IBM','1981-08-12');
+SET @platform=LAST_INSERT_ID();
+INSERT INTO Zaidimai(pavadinimas,aprasymas,isleidimoData,amziausReitingas,virselioURL,zaidejuSkaicius,fk_Leidejasid_Leidejas) VALUES('Portal 2','Galvosūkių žaidimas','2011-04-19','10+','',1,@publisher);
+SET @game=LAST_INSERT_ID();
+INSERT INTO Zaidimo_Kurejai VALUES(@game,@developer);
+INSERT INTO Zaidimo_Zanrai VALUES(@game,@genre);
+INSERT INTO Zaidimo_Platformos VALUES(@game,@platform);
+COMMIT;

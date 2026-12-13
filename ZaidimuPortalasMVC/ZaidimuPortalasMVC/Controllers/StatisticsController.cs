@@ -1,23 +1,7 @@
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.Authorization;
-using Microsoft.AspNetCore.Identity;
-using Microsoft.EntityFrameworkCore;
 using ZaidimuPortalasMVC.Data;
 using ZaidimuPortalasMVC.Models;
-using System.Diagnostics;
-
-namespace ZaidimuPortalasMVC.Controllers
-{
-    public class StatisticsController(ApplicationDbContext context, UserManager<IdentityUser> userManager) : Controller
-    {
-        [Authorize]
-        public IActionResult Index()
-        {
-            var userId = userManager.GetUserId(User);
-            if (userId == null) return Challenge();
-            var ids = context.PersonalGameEntries.Where(e => e.UserId == userId).Select(e => e.GameId).ToList();
-            var games = SampleData.Games.Where(g => ids.Contains(g.Id)).ToList();
-            return View("~/Views/PersonalList/Statistics.cshtml", games);
-        }
-    }
-}
+using Dapper;
+namespace ZaidimuPortalasMVC.Controllers;
+[Authorize] public class StatisticsController(PortalDb db):Controller {public IActionResult Index(){var entries=db.Entries(User.AccountId());var games=db.Games().Where(g=>entries.Any(e=>e.GameId==g.Id)).ToList();ViewBag.Total=entries.Sum(e=>(long)e.PlayTime);ViewBag.Average=entries.Count==0?0:entries.Average(e=>e.PlayTime);ViewBag.Genres=games.SelectMany(g=>g.Zanrai).GroupBy(x=>x).OrderByDescending(x=>x.Count()).ToDictionary(x=>x.Key,x=>x.Count());return View("~/Views/PersonalList/Statistics.cshtml",games);}}

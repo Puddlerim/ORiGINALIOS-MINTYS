@@ -1,110 +1,15 @@
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.Authorization;
-using Microsoft.AspNetCore.Identity;
-using Microsoft.EntityFrameworkCore;
 using ZaidimuPortalasMVC.Data;
 using ZaidimuPortalasMVC.Models;
-using System.Diagnostics;
-
-namespace ZaidimuPortalasMVC.Controllers
-{
-    [Authorize]
-    public class ReviewsController : Controller
-    {
-        [HttpGet]
-        public IActionResult CreateReview(int id)
-        {
-            var game = SampleData.Games.FirstOrDefault(g => g.Id == id);
-
-            if (game == null)
-            {
-                return NotFound();
-            }
-
-            var review = new Review
-            {
-                GameId = game.Id,
-                GameName = game.Pavadinimas
-            };
-
-            return View("~/Views/Games/CreateReview.cshtml", review);
-        }
-
-        [HttpPost]
-        [ValidateAntiForgeryToken]
-        public IActionResult CreateReview(Review review)
-        {
-            var game = SampleData.Games.FirstOrDefault(g => g.Id == review.GameId);
-
-            if (game == null)
-            {
-                return NotFound();
-            }
-
-            if (review.Rating < 1 || review.Rating > 10)
-            {
-                ModelState.AddModelError("Rating", "Įvertinimas turi būti nuo 1 iki 10.");
-                return View("~/Views/Games/CreateReview.cshtml", review);
-            }
-
-            review.Id = SampleData.Reviews.Select(r => r.Id).DefaultIfEmpty(0).Max() + 1;
-            review.Username = User.Identity?.Name ?? string.Empty;
-            review.GameName = game.Pavadinimas;
-            review.CreatedAt = DateTime.Now;
-
-            SampleData.Reviews.Add(review);
-
-            return RedirectToAction("Details", "Games", new { id = game.Id });
-        }
-
-        [HttpGet]
-        public IActionResult EditReview(int id)
-        {
-            var review = SampleData.Reviews.FirstOrDefault(r => r.Id == id);
-
-            if (review == null)
-            {
-                return NotFound();
-            }
-
-            if (review.Username != User.Identity?.Name) return Forbid();
-            return View("~/Views/Games/EditReview.cshtml", review);
-        }
-
-        [HttpPost]
-        [ValidateAntiForgeryToken]
-        public IActionResult EditReview(Review updatedReview)
-        {
-            var review = SampleData.Reviews.FirstOrDefault(r => r.Id == updatedReview.Id);
-
-            if (review == null)
-            {
-                return NotFound();
-            }
-
-            if (review.Username != User.Identity?.Name) return Forbid();
-
-            if (updatedReview.Rating < 1 || updatedReview.Rating > 10)
-            {
-                ModelState.AddModelError("Rating", "Įvertinimas turi būti nuo 1 iki 10.");
-                return View("~/Views/Games/EditReview.cshtml", updatedReview);
-            }
-
-            review.Rating = updatedReview.Rating;
-            review.Text = updatedReview.Text;
-
-            return RedirectToAction("Details", "Games", new { id = review.GameId });
-        }
-
-        [HttpPost]
-        [ValidateAntiForgeryToken]
-        public IActionResult Delete(int id)
-        {
-            var review = SampleData.Reviews.FirstOrDefault(r => r.Id == id);
-            if (review == null) return NotFound();
-            if (review.Username != User.Identity?.Name) return Forbid();
-            SampleData.Reviews.Remove(review);
-            return RedirectToAction("Details", "Games", new { id = review.GameId });
-        }
-    }
+using Dapper;
+namespace ZaidimuPortalasMVC.Controllers;
+[Authorize] public class ReviewsController(PortalDb db):Controller {
+ [HttpGet] public IActionResult CreateReview(int id){var g=db.Games().Find(x=>x.Id==id);return g==null?NotFound():View("~/Views/Games/CreateReview.cshtml",new Review{GameId=id,GameName=g.Pavadinimas});}
+ [HttpPost] public IActionResult CreateReview(Review review){var g=db.Games().Find(x=>x.Id==review.GameId);if(g==null)return NotFound();review.GameName=g.Pavadinimas; if(!Valid(review))return View("~/Views/Games/CreateReview.cshtml",review);db.Execute("INSERT INTO Atsiliepimai(tekstas,ivertinimas,paskelbimoData,turiSpoileriu,busena,fk_Zaidimasid_Zaidimas,fk_Naudotojasid_Naudotojas) VALUES(@Text,@Rating,CURDATE(),@HasSpoilers,'aktyvus',@GameId,@uid)",new{review.Text,review.Rating,review.HasSpoilers,review.GameId,uid=User.AccountId()});return RedirectToAction("Details","Games",new{id=g.Id});}
+ [HttpGet] public IActionResult EditReview(int id){var r=Find(id);if(r==null)return NotFound();if(r.UserId!=User.AccountId())return Forbid();return View("~/Views/Games/EditReview.cshtml",r);}
+ [HttpPost] public IActionResult EditReview(Review updatedReview){var r=Find(updatedReview.Id);if(r==null)return NotFound();if(r.UserId!=User.AccountId())return Forbid();updatedReview.GameName=r.GameName;updatedReview.GameId=r.GameId;if(!Valid(updatedReview))return View("~/Views/Games/EditReview.cshtml",updatedReview);db.Execute("UPDATE Atsiliepimai SET tekstas=@Text,ivertinimas=@Rating,turiSpoileriu=@HasSpoilers WHERE id_Atsiliepimas=@Id AND fk_Naudotojasid_Naudotojas=@uid",new{updatedReview.Text,updatedReview.Rating,updatedReview.HasSpoilers,updatedReview.Id,uid=User.AccountId()});return RedirectToAction("Details","Games",new{id=r.GameId});}
+ [HttpPost] public IActionResult Delete(int id){var r=Find(id);if(r==null)return NotFound();if(r.UserId!=User.AccountId())return Forbid();db.Execute("UPDATE Atsiliepimai SET busena='istrintas' WHERE id_Atsiliepimas=@id AND fk_Naudotojasid_Naudotojas=@uid",new{id,uid=User.AccountId()});return RedirectToAction("Details","Games",new{id=r.GameId});}
+ private Review? Find(int id)=>db.One<Review>(PortalDb.ReviewSql+" WHERE a.id_Atsiliepimas=@id AND a.busena<>'istrintas'",new{id});
+ private bool Valid(Review r){ModelState.Clear();if(r.Rating<1||r.Rating>10)ModelState.AddModelError("Rating","Įvertinimas nuo 1 iki 10.");if(string.IsNullOrWhiteSpace(r.Text)||r.Text.Length>255)ModelState.AddModelError("Text","Įveskite iki 255 simbolių.");return ModelState.IsValid;}
 }

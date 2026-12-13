@@ -1,20 +1,11 @@
 using Microsoft.AspNetCore.Mvc;
+using Microsoft.AspNetCore.Authorization;
 using ZaidimuPortalasMVC.Data;
-
-namespace ZaidimuPortalasMVC.Controllers
-{
-    public class WeeklyGameController : Controller
-    {
-        public IActionResult Index()
-        {
-            var game = SampleData.Games.FirstOrDefault(g => g.Id == 2);
-
-            if (game == null)
-            {
-                return NotFound();
-            }
-
-            return View(game);
-        }
-    }
+using ZaidimuPortalasMVC.Models;
+using Dapper;
+namespace ZaidimuPortalasMVC.Controllers;
+[Authorize] public class WeeklyGameController(PortalDb db):Controller {
+ private WeeklyGame? Current(){var now=DateTime.Today;var start=now.AddDays(-((int)now.DayOfWeek+6)%7);var end=start.AddDays(6);using var c=db.Open();using var tx=c.BeginTransaction();var games=c.Query<int>("SELECT id_Zaidimas FROM Zaidimai ORDER BY id_Zaidimas FOR UPDATE",transaction:tx).ToList();var w=c.QueryFirstOrDefault<WeeklyGame>("SELECT id_SavaitinisZaidimas Id,fk_Zaidimasid_Zaidimas GameId,savaitesPradzia WeekStart,savaitesPabaiga WeekEnd,uzuomina Hint FROM SavaitiniaiZaidimai WHERE savaitesPradzia<=@now AND savaitesPabaiga>=@now ORDER BY id_SavaitinisZaidimas LIMIT 1",new{now},tx);if(w==null&&games.Count>0){var gameId=games[Random.Shared.Next(games.Count)];c.Execute("INSERT INTO SavaitiniaiZaidimai(savaitesPradzia,savaitesPabaiga,fk_Zaidimasid_Zaidimas) VALUES(@start,@end,@gameId)",new{start,end,gameId},tx);w=c.QueryFirst<WeeklyGame>("SELECT id_SavaitinisZaidimas Id,fk_Zaidimasid_Zaidimas GameId FROM SavaitiniaiZaidimai WHERE id_SavaitinisZaidimas=LAST_INSERT_ID()",transaction:tx);}tx.Commit();return w;}
+ public IActionResult Index(){var w=Current();if(w==null)return View();var g=db.Games().Find(x=>x.Id==w.GameId);ViewBag.Genres=string.Join(", ",g?.Zanrai??new());ViewBag.Platforms=string.Join(", ",g?.Platformos??new());ViewBag.Hint=w.Hint;var r=db.One<WeeklyGameResult>("SELECT bandymuSkaicius AttemptCount,laimeta Won,uzbaigimoData CompletedAt FROM SavaitinioZaidimoRezultatai WHERE fk_SavaitinisZaidimasid_SavaitinisZaidimas=@wid AND fk_Naudotojasid_Naudotojas=@uid",new{wid=w.Id,uid=User.AccountId()});ViewBag.Attempts=r?.AttemptCount??0;ViewBag.Done=r?.CompletedAt!=null;ViewBag.Available=true;if(r?.CompletedAt!=null)ViewBag.Answer=g?.Pavadinimas;return View();}
+ [HttpPost] public IActionResult Guess(string guess){if(string.IsNullOrWhiteSpace(guess)||guess.Length>255)return BadRequest();var w=Current();if(w==null)return NotFound();var g=db.Games().Find(x=>x.Id==w.GameId);if(g==null)return NotFound();var uid=User.AccountId();using var c=db.Open();using var tx=c.BeginTransaction();c.Query<int>("SELECT id_Naudotojas FROM Naudotojai WHERE id_Naudotojas=@uid FOR UPDATE",new{uid},tx);var r=c.QueryFirstOrDefault<WeeklyGameResult>("SELECT id_SavaitinioZaidimoRezultatas Id,bandymuSkaicius AttemptCount,uzbaigimoData CompletedAt FROM SavaitinioZaidimoRezultatai WHERE fk_SavaitinisZaidimasid_SavaitinisZaidimas=@wid AND fk_Naudotojasid_Naudotojas=@uid",new{wid=w.Id,uid},tx);if(r?.CompletedAt!=null)return RedirectToAction(nameof(Index));var attempts=(r?.AttemptCount??0)+1;var won=string.Equals(guess.Trim(),g.Pavadinimas.Trim(),StringComparison.OrdinalIgnoreCase);DateTime? completed=won||attempts>=6?DateTime.Today:null;if(r==null)c.Execute("INSERT INTO SavaitinioZaidimoRezultatai(bandymuSkaicius,laimeta,uzbaigimoData,fk_SavaitinisZaidimasid_SavaitinisZaidimas,fk_Naudotojasid_Naudotojas) VALUES(@attempts,@won,@completed,@wid,@uid)",new{attempts,won,completed,wid=w.Id,uid},tx);else c.Execute("UPDATE SavaitinioZaidimoRezultatai SET bandymuSkaicius=@attempts,laimeta=@won,uzbaigimoData=@completed WHERE id_SavaitinioZaidimoRezultatas=@Id",new{attempts,won,completed,r.Id},tx);tx.Commit();TempData["Guess"]=won?"Atspėjote!":"Neteisingas spėjimas.";return RedirectToAction(nameof(Index));}
 }

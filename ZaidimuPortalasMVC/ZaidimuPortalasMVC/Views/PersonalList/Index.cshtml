@@ -22,11 +22,11 @@
         Redaguoti
     </a>
 
-    <a asp-controller="Reports"
+    @if(User.IsInRole("redaktorius")){<a asp-controller="Reports"
        asp-action="Index"
        class="btn btn-info">
         Žaidimų duomenų ataskaita
-    </a>
+    </a>}
 
     <h3 class="mt-5">Mano žaidimai</h3>
 

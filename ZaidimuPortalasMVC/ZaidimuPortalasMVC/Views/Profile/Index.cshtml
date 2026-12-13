@@ -1,3 +1,4 @@
+@model ZaidimuPortalasMVC.Models.User
 @{
     ViewData["Title"] = "Mano profilis";
 }
@@ -11,9 +12,9 @@
 
     <hr/>
 
-    <h3>Sveiki, @User.Identity?.Name!</h3>
+    <h3>Sveiki, @Model.FirstName!</h3>
 
-    
+    <p>@Model.Description</p>
 </div>
 
 <a asp-controller="Games"
@@ -28,8 +29,7 @@
     Naudotojų profiliai
 </a>
 
-<a asp-area="Identity"
-   asp-page="/Account/Manage/Index"
+<a asp-controller="Profile" asp-action="Settings"
    class="btn btn-secondary mt-3">
     Paskyros nustatymai
 </a>

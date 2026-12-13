@@ -13,7 +13,7 @@ namespace ZaidimuPortalasMVC.Models
         public string Text { get; set; } = string.Empty;
 
         public DateTime CreatedAt { get; set; }
-        public string UserId { get; set; } = string.Empty;
+        public int UserId { get; set; }
         public bool HasSpoilers { get; set; }
         public string Status { get; set; } = string.Empty;
     }

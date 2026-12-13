@@ -1,224 +1,33 @@
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.Authorization;
-using Microsoft.AspNetCore.Identity;
-using Microsoft.EntityFrameworkCore;
 using ZaidimuPortalasMVC.Data;
 using ZaidimuPortalasMVC.Models;
-using System.Diagnostics;
-
-namespace ZaidimuPortalasMVC.Controllers
-{
-    public class GamesController(ApplicationDbContext _context, UserManager<IdentityUser> _userManager) : Controller
-    {
-        public IActionResult Index()
-        {
-            var games = SampleData.Games;
-
-            return View(games);
-        }
-
-        public IActionResult Details(int id)
-        {
-            var game = SampleData.Games.FirstOrDefault(g => g.Id == id);
-
-            if (game == null)
-            {
-                return NotFound();
-            }
-
-            var reviews = SampleData.Reviews
-                .Where(r => r.GameId == id)
-                .ToList();
-
-            ViewBag.Reviews = reviews;
-
-            return View(game);
-        }
-
-        [HttpGet]
-        public IActionResult EditGame(int id)
-        {
-            var game = SampleData.Games.FirstOrDefault(g => g.Id == id);
-
-            if (game == null)
-            {
-                return NotFound();
-            }
-
-            return View(game);
-        }
-
-        [HttpPost]
-        [ValidateAntiForgeryToken]
-        public IActionResult EditGame(
-    Game updatedGame,
-    string Zanrai,
-    string Platformos)
-        {
-            var game = SampleData.Games.FirstOrDefault(g => g.Id == updatedGame.Id);
-
-            if (game == null)
-            {
-                return NotFound();
-            }
-
-            game.Pavadinimas = updatedGame.Pavadinimas;
-            game.Aprasymas = updatedGame.Aprasymas;
-            game.IsleidimoData = updatedGame.IsleidimoData;
-            game.Kurejas = updatedGame.Kurejas;
-            game.Leidejas = updatedGame.Leidejas;
-            game.AmziausReitingas = updatedGame.AmziausReitingas;
-
-            game.Zanrai = Zanrai
-                .Split(',', StringSplitOptions.RemoveEmptyEntries)
-                .Select(z => z.Trim())
-                .ToList();
-
-            game.Platformos = Platformos
-                .Split(',', StringSplitOptions.RemoveEmptyEntries)
-                .Select(p => p.Trim())
-                .ToList();
-
-            return RedirectToAction("Details", new { id = game.Id });
-        }
-
-        [Authorize]
-        public IActionResult PersonalList()
-        {
-            // Gauname prisijungusio naudotojo ID
-            var userId = _userManager.GetUserId(User);
-
-            // Gauname šio naudotojo išsaugotų žaidimų ID
-            var gameIds = _context.PersonalGameEntries
-                .Where(x => x.UserId == userId)
-                .Select(x => x.GameId)
-                .ToList();
-
-            // Pagal ID atrenkame žaidimus
-            var games = SampleData.Games
-                .Where(g => gameIds.Contains(g.Id))
-                .ToList();
-
-            return View("~/Views/PersonalList/Index.cshtml", games);
-        }
-
-        [Authorize]
-        public IActionResult EditPersonalEntry()
-        {
-            var userId = _userManager.GetUserId(User);
-
-            var gameIds = _context.PersonalGameEntries
-                .Where(x => x.UserId == userId)
-                .Select(x => x.GameId)
-                .ToList();
-
-            var games = SampleData.Games
-                .Where(g => gameIds.Contains(g.Id))
-                .ToList();
-
-            return View("~/Views/PersonalList/Edit.cshtml", games);
-        }
-
-        [HttpPost]
-        [Authorize]
-        [ValidateAntiForgeryToken]
-        public async Task<IActionResult> Add(int gameId)
-        {
-            // 1. Gauname prisijungusio naudotojo ID
-            var userId = _userManager.GetUserId(User);
-
-            if (userId == null)
-            {
-                return Challenge();
-            }
-
-            // 2. Patikriname, ar toks žaidimas egzistuoja
-            var game = SampleData.Games
-                .FirstOrDefault(g => g.Id == gameId);
-
-            if (game == null)
-            {
-                return NotFound();
-            }
-
-            // 3. Patikriname, ar naudotojas jau turi šį žaidimą
-            bool alreadyExists = _context.PersonalGameEntries
-                .Any(x => x.UserId == userId && x.GameId == gameId);
-
-            if (alreadyExists)
-            {
-                TempData["Error"] = "Žaidimas jau yra sąraše.";
-                return RedirectToAction(nameof(Index));
-            }
-            if (!alreadyExists)
-            {
-                // 4. Sukuriame naują asmeninio sąrašo įrašą
-                var entry = new PersonalGameEntry
-                {
-                    UserId = userId,
-                    GameId = gameId
-                };
-
-                // 5. Išsaugome duomenų bazėje
-                _context.PersonalGameEntries.Add(entry);
-                await _context.SaveChangesAsync();
-            }
-
-            // 6. Grįžtame į žaidimų katalogą
-            return RedirectToAction("Index", "Games");
-        }
-
-        [HttpPost]
-        [Authorize]
-        [ValidateAntiForgeryToken]
-        public async Task<IActionResult> Remove(int gameId)
-        {
-            // Gauname prisijungusio naudotojo ID
-            var userId = _userManager.GetUserId(User);
-
-            if (userId == null)
-            {
-                return Challenge();
-            }
-
-            // Surandame žaidimą naudotojo asmeniniame sąraše
-            var entry = await _context.PersonalGameEntries
-                .FirstOrDefaultAsync(x =>
-                    x.UserId == userId &&
-                    x.GameId == gameId);
-
-            if (entry == null)
-            {
-                return NotFound();
-            }
-
-            // Pašaliname įrašą iš duomenų bazės
-            _context.PersonalGameEntries.Remove(entry);
-            await _context.SaveChangesAsync();
-
-            // Grįžtame į asmeninį sąrašą
-            return RedirectToAction(nameof(EditPersonalEntry));
-        }
-
-        public IActionResult Home()
-        {
-            return View("~/Views/Home/Index.cshtml");
-        }
-
-        public IActionResult Privacy()
-        {
-            return View("~/Views/Home/Privacy.cshtml");
-        }
-
-        [ResponseCache(Duration = 0, Location = ResponseCacheLocation.None, NoStore = true)]
-        public IActionResult Error()
-        {
-            return View(new ErrorViewModel { RequestId = Activity.Current?.Id ?? HttpContext.TraceIdentifier });
-        }
-
-        public IActionResult Sync()
-        {
-            return View("~/Views/GameSync/Index.cshtml");
-        }
-    }
+using Dapper;
+namespace ZaidimuPortalasMVC.Controllers;
+public class GamesController(PortalDb db):Controller {
+ public IActionResult Home()=>View("~/Views/Home/Index.cshtml");
+ public IActionResult Privacy()=>View("~/Views/Home/Privacy.cshtml");
+ public IActionResult Error()=>View(new ErrorViewModel{RequestId=HttpContext.TraceIdentifier});
+ public IActionResult Index()=>View(db.Games());
+ public IActionResult Details(int id){var g=db.Games().Find(x=>x.Id==id); if(g==null)return NotFound(); ViewBag.Reviews=db.Query<Review>(PortalDb.ReviewSql+" WHERE a.fk_Zaidimasid_Zaidimas=@id AND a.busena<>'istrintas'",new{id});return View(g);}
+ [Authorize(Roles="redaktorius"),HttpGet] public IActionResult EditGame(int id){var g=db.Games().Find(x=>x.Id==id);return g==null?NotFound():View(g);}
+ [Authorize(Roles="redaktorius"),HttpPost] public IActionResult EditGame(Game updatedGame,string? Zanrai,string? Platformos){
+ // Existing related records are retained; select existing names only.
+ var g=db.Games().Find(x=>x.Id==updatedGame.Id);if(g==null)return NotFound();
+ if(string.IsNullOrWhiteSpace(updatedGame.Pavadinimas)||updatedGame.Pavadinimas.Length>255||updatedGame.Aprasymas?.Length>255||string.IsNullOrWhiteSpace(updatedGame.AmziausReitingas)||updatedGame.AmziausReitingas.Length>255||updatedGame.IsleidimoData==default){TempData["Error"]="Netinkami duomenys.";return RedirectToAction(nameof(EditGame),new{id=g.Id});}
+ using var c=db.Open();using var tx=c.BeginTransaction();
+ var pub=c.QueryFirstOrDefault<int>("SELECT id_Leidejas FROM Leidejai WHERE pavadinimas=@name",new{name=updatedGame.Leidejas},tx);
+ var genres=(Zanrai??"").Split(',',StringSplitOptions.TrimEntries|StringSplitOptions.RemoveEmptyEntries).Distinct().ToArray();
+ var platforms=(Platformos??"").Split(',',StringSplitOptions.TrimEntries|StringSplitOptions.RemoveEmptyEntries).Distinct().ToArray();
+ var developers=(updatedGame.Kurejas??"").Split(',',StringSplitOptions.TrimEntries|StringSplitOptions.RemoveEmptyEntries).Distinct().ToArray();
+ var gi=c.Query<int>("SELECT id_Zanras FROM Zanrai WHERE pavadinimas IN @genres",new{genres},tx).ToList();var pi=c.Query<int>("SELECT id_Platforma FROM Platformos WHERE pavadinimas IN @platforms",new{platforms},tx).ToList();var di=c.Query<int>("SELECT id_Kurejas FROM Kurejai WHERE CONCAT(vardas,' ',pavarde) IN @developers",new{developers},tx).ToList();
+ if(pub==0||gi.Count!=genres.Length||pi.Count!=platforms.Length||di.Count!=developers.Length||gi.Count==0||pi.Count==0||di.Count==0){TempData["Error"]="Pasirinkite esamus kūrėjus, leidėją, žanrus ir platformas.";return RedirectToAction(nameof(EditGame),new{id=g.Id});}
+ c.Execute("UPDATE Zaidimai SET pavadinimas=@Pavadinimas,aprasymas=@Aprasymas,isleidimoData=@IsleidimoData,amziausReitingas=@AmziausReitingas,fk_Leidejasid_Leidejas=@pub,atnaujinimoData=CURDATE() WHERE id_Zaidimas=@Id",new{updatedGame.Pavadinimas,updatedGame.Aprasymas,updatedGame.IsleidimoData,updatedGame.AmziausReitingas,pub,updatedGame.Id},tx);
+ foreach(var (table,col,ids) in new[]{("Zaidimo_Zanrai","fk_Zanrasid_Zanras",gi),("Zaidimo_Platformos","fk_Platformaid_Platforma",pi),("Zaidimo_Kurejai","fk_Kurejasid_Kurejas",di)}){c.Execute($"DELETE FROM {table} WHERE fk_Zaidimasid_Zaidimas=@Id",g,tx);foreach(var x in ids)c.Execute($"INSERT INTO {table}(fk_Zaidimasid_Zaidimas,{col}) VALUES(@Id,@x)",new{g.Id,x},tx);}tx.Commit();return RedirectToAction(nameof(Details),new{id=g.Id});}
+ [Authorize] public IActionResult PersonalList(){var entries=db.Entries(User.AccountId());ViewBag.Entries=entries;return View("~/Views/PersonalList/Index.cshtml",db.Games().Where(g=>entries.Any(e=>e.GameId==g.Id)).ToList());}
+ [Authorize,HttpGet] public IActionResult EditPersonalEntry(){var entries=db.Entries(User.AccountId());ViewBag.Entries=entries;return View("~/Views/PersonalList/Edit.cshtml",db.Games().Where(g=>entries.Any(e=>e.GameId==g.Id)).ToList());}
+ [Authorize,HttpPost] public IActionResult EditPersonalEntry(int gameId,string status){if(!new[]{"zaidziamas","pabaigtas","pertrauka","nebezaidziamas"}.Contains(status))return BadRequest();db.Execute("UPDATE AsmeninioSarasoIrasai SET busena=@status WHERE fk_Naudotojasid_Naudotojas=@uid AND fk_Zaidimasid_Zaidimas=@gameId",new{uid=User.AccountId(),gameId,status});return RedirectToAction(nameof(EditPersonalEntry));}
+ [Authorize,HttpPost] public IActionResult Add(int gameId){if(!db.Games().Any(g=>g.Id==gameId))return NotFound();using var c=db.Open();using var tx=c.BeginTransaction();var uid=User.AccountId();c.Query<int>("SELECT id_Naudotojas FROM Naudotojai WHERE id_Naudotojas=@uid FOR UPDATE",new{uid},tx);if(c.QueryFirstOrDefault<int>("SELECT COUNT(*) FROM AsmeninioSarasoIrasai WHERE fk_Naudotojasid_Naudotojas=@uid AND fk_Zaidimasid_Zaidimas=@gameId",new{uid,gameId},tx)>0)TempData["Error"]="Žaidimas jau sąraše.";else c.Execute("INSERT INTO AsmeninioSarasoIrasai(pridejimoData,zaidimoLaikas,busena,fk_Naudotojasid_Naudotojas,fk_Zaidimasid_Zaidimas) VALUES(CURDATE(),0,'zaidziamas',@uid,@gameId)",new{uid,gameId},tx);tx.Commit();return RedirectToAction(nameof(Index));}
+ [Authorize,HttpPost] public IActionResult Remove(int gameId){db.Execute("DELETE FROM AsmeninioSarasoIrasai WHERE fk_Naudotojasid_Naudotojas=@uid AND fk_Zaidimasid_Zaidimas=@gameId",new{uid=User.AccountId(),gameId});return RedirectToAction(nameof(EditPersonalEntry));}
+ [Authorize(Roles="administratorius")] public IActionResult Sync()=>View("~/Views/GameSync/Index.cshtml");
 }

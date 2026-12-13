@@ -2,119 +2,15 @@ using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.Authorization;
 using ZaidimuPortalasMVC.Data;
 using ZaidimuPortalasMVC.Models;
-
-namespace ZaidimuPortalasMVC.Controllers
-{
-    // «control» Skundų valdiklis (PA „Skundų peržiūra“, Administratorius)
-    public class ComplaintsController : Controller
-    {
-        // «boundary» Skundų sąrašas: rodo neperžiūrėtus skundus
-        public IActionResult Index()
-        {
-            var complaints = ComplaintSampleData.GetUnreviewed();
-
-            ViewBag.Reviews = SampleData.Reviews;
-
-            return View(complaints);
-        }
-
-        // «boundary» Skundų peržiūros langas: skundo ir atsiliepimo informacija
-        public IActionResult Details(int id)
-        {
-            var complaint = ComplaintSampleData.GetComplaint(id);
-
-            if (complaint == null)
-            {
-                return NotFound();
-            }
-
-            ViewBag.Review = SampleData.Reviews.FirstOrDefault(r => r.Id == complaint.ReviewId);
-            ViewBag.Decision = ComplaintSampleData.GetDecision(id);
-
-            return View(complaint);
-        }
-
-        // Skundas pagrįstas: atsiliepimas ištrinamas, būsena „Patvirtintas“
-        [HttpPost]
-        [ValidateAntiForgeryToken]
-        public IActionResult Approve(int id, string? sprendimoKomentaras)
-        {
-            var complaint = ComplaintSampleData.GetComplaint(id);
-
-            if (complaint == null)
-            {
-                return NotFound();
-            }
-
-            var review = SampleData.Reviews.FirstOrDefault(r => r.Id == complaint.ReviewId);
-            if (review != null)
-            {
-                SampleData.Reviews.Remove(review);
-            }
-
-            ComplaintSampleData.Decide(id, IrasoBusena.Patvirtintas, sprendimoKomentaras);
-
-            TempData["Success"] = "Skundas patvirtintas, atsiliepimas ištrintas.";
-
-            return RedirectToAction("Index");
-        }
-
-        // Skundas nepagrįstas: būsena „Atmestas“
-        [HttpPost]
-        [ValidateAntiForgeryToken]
-        public IActionResult Reject(int id, string? sprendimoKomentaras)
-        {
-            var complaint = ComplaintSampleData.GetComplaint(id);
-
-            if (complaint == null)
-            {
-                return NotFound();
-            }
-
-            ComplaintSampleData.Decide(id, IrasoBusena.Atmestas, sprendimoKomentaras);
-
-            TempData["Success"] = "Skundas atmestas.";
-
-            return RedirectToAction("Index");
-        }
-        [Authorize]
-        [HttpGet]
-        public IActionResult ReportReview(int id)
-        {
-            var review = SampleData.Reviews.FirstOrDefault(r => r.Id == id);
-
-            if (review == null)
-            {
-                return NotFound();
-            }
-
-            var complaint = new Complaint
-            {
-                ReviewId = review.Id
-            };
-
-            return View("~/Views/Games/ReportReview.cshtml", complaint);
-        }
-
-        [Authorize]
-        [HttpPost]
-        [ValidateAntiForgeryToken]
-        public IActionResult ReportReview(Complaint complaint)
-        {
-            var review = SampleData.Reviews.FirstOrDefault(r => r.Id == complaint.ReviewId);
-
-            if (review == null)
-            {
-                return NotFound();
-            }
-
-            complaint.Id = SampleData.Complaints.Select(c => c.Id).DefaultIfEmpty(0).Max() + 1;
-            complaint.Username = User.Identity?.Name ?? string.Empty;
-            complaint.CreatedAt = DateTime.Now;
-
-            SampleData.Complaints.Add(complaint);
-
-            return RedirectToAction("Details", "Games", new { id = review.GameId });
-        }
-    }
+using Dapper;
+namespace ZaidimuPortalasMVC.Controllers;
+[Authorize] public class ComplaintsController(PortalDb db):Controller {
+ private const string Sql="SELECT s.id_Skundas Id,s.priezastis Reason,s.aprasymas Description,s.pateikimoData CreatedAt,s.sprendimoData DecisionDate,s.sprendimoKomentaras DecisionComment,s.fk_Atsiliepimasid_Atsiliepimas ReviewId,s.fk_Naudotojasid_Naudotojas UserId,s.fk_Administratoriusid_Naudotojas AdministratorId,u.slapyvardis Username,CASE s.busena WHEN 'priimtas' THEN 0 WHEN 'atmestas' THEN 1 ELSE 2 END Status FROM Skundas s JOIN Naudotojai u ON u.id_Naudotojas=s.fk_Naudotojasid_Naudotojas";
+ [Authorize(Roles="administratorius")] public IActionResult Index(){ViewBag.Reviews=db.Query<Review>(PortalDb.ReviewSql);return View(db.Query<Complaint>(Sql+" WHERE s.busena='priimtas'"));}
+ [Authorize(Roles="administratorius")] public IActionResult Details(int id){var s=db.One<Complaint>(Sql+" WHERE s.id_Skundas=@id",new{id});if(s==null)return NotFound();ViewBag.Review=db.One<Review>(PortalDb.ReviewSql+" WHERE a.id_Atsiliepimas=@id",new{id=s.ReviewId});ViewBag.Decision=new ComplaintDecision{ComplaintId=id,Busena=s.Status,SprendimoData=s.DecisionDate,SprendimoKomentaras=s.DecisionComment};return View(s);}
+ [Authorize(Roles="administratorius"),HttpPost] public IActionResult Approve(int id,string? sprendimoKomentaras)=>Decide(id,sprendimoKomentaras,true);
+ [Authorize(Roles="administratorius"),HttpPost] public IActionResult Reject(int id,string? sprendimoKomentaras)=>Decide(id,sprendimoKomentaras,false);
+ private IActionResult Decide(int id,string? comment,bool approve){if(comment?.Length>255)return BadRequest();using var c=db.Open();using var tx=c.BeginTransaction();var reviewId=c.QueryFirstOrDefault<int>("SELECT fk_Atsiliepimasid_Atsiliepimas FROM Skundas WHERE id_Skundas=@id AND busena='priimtas' FOR UPDATE",new{id},tx);if(reviewId==0)return NotFound();if(approve)c.Execute("UPDATE Atsiliepimai SET busena='istrintas' WHERE id_Atsiliepimas=@reviewId",new{reviewId},tx);c.Execute("UPDATE Skundas SET busena=@status,sprendimoData=CURDATE(),sprendimoKomentaras=@comment,fk_Administratoriusid_Naudotojas=@uid WHERE id_Skundas=@id",new{status=approve?"patvirtintas":"atmestas",comment,uid=User.AccountId(),id},tx);tx.Commit();return RedirectToAction(nameof(Index));}
+ [HttpGet] public IActionResult ReportReview(int id)=>db.One<Review>(PortalDb.ReviewSql+" WHERE a.id_Atsiliepimas=@id AND a.busena<>'istrintas'",new{id})==null?NotFound():View("~/Views/Games/ReportReview.cshtml",new Complaint{ReviewId=id});
+ [HttpPost] public IActionResult ReportReview(Complaint complaint){var r=db.One<Review>(PortalDb.ReviewSql+" WHERE a.id_Atsiliepimas=@id AND a.busena<>'istrintas'",new{id=complaint.ReviewId});if(r==null)return NotFound();if(string.IsNullOrWhiteSpace(complaint.Reason)||complaint.Reason.Length>255||string.IsNullOrWhiteSpace(complaint.Description)||complaint.Description.Length>255){ModelState.AddModelError("","Užpildykite abu laukus (iki 255 simbolių).");return View("~/Views/Games/ReportReview.cshtml",complaint);}db.Execute("INSERT INTO Skundas(priezastis,aprasymas,pateikimoData,busena,fk_Atsiliepimasid_Atsiliepimas,fk_Naudotojasid_Naudotojas) VALUES(@Reason,@Description,CURDATE(),'priimtas',@ReviewId,@uid)",new{complaint.Reason,complaint.Description,complaint.ReviewId,uid=User.AccountId()});return RedirectToAction("Details","Games",new{id=r.GameId});}
 }

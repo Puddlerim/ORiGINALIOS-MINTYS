@@ -2,7 +2,7 @@ using System.ComponentModel.DataAnnotations;
 
 namespace ZaidimuPortalasMVC.Models;
 
-public sealed record FriendViewModel(int Id, string DisplayName, string Username);
+public sealed record FriendViewModel(int Id, string DisplayName, string Username) { public FriendViewModel() : this(0, "", "") {} }
 
 public sealed class RemoveFriendViewModel
 {

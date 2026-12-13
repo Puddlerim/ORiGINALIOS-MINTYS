@@ -24,12 +24,12 @@
 
     <div style="margin-bottom: 15px;">
         <label>Atsiliepimas</label>
-        <textarea asp-for="Text" rows="5" required></textarea>
+        <textarea maxlength="255" asp-for="Text" rows="5" required></textarea>
     </div>
 
     <button type="submit">Pateikti atsiliepimą</button>
 
-</form>
+<label><input asp-for="HasSpoilers"/> Yra spoilerių</label><div asp-validation-summary="All" class="text-danger"></div></form>
 
 <br />
 

@@ -1,0 +1,1 @@
+namespace ZaidimuPortalasMVC.Models; public class InvitationRow { public int Id {get;set;} public string Username {get;set;}=""; public string Message {get;set;}=""; }

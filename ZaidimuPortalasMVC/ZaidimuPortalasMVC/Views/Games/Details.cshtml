@@ -4,7 +4,7 @@
     ViewData["Title"] = Model.Pavadinimas;
 }
 
-<a href="/Games/EditGame/@Model.Id">Redaguoti žaidimą</a>
+@if(User.IsInRole("redaktorius")){<a href="/Games/EditGame/@Model.Id">Redaguoti žaidimą</a>}
 
 <h1>@Model.Pavadinimas</h1>
 
@@ -23,7 +23,7 @@
 
 <hr />
 
-<a href="/Games">Grįžti į žaidimų katalogą</a>
+<a href="/Games/Index">Grįžti į žaidimų katalogą</a>
 
 <hr />
 
@@ -48,7 +48,7 @@ else
 
             <p><strong>Įvertinimas:</strong> @review.Rating / 10</p>
 
-            <p>@review.Text</p>
+            @if(review.HasSpoilers){<details><summary>Yra spoilerių</summary><p>@review.Text</p></details>}else{<p>@review.Text</p>}
 
             <small>Parašyta: @review.CreatedAt.ToShortDateString()</small>
             <br />

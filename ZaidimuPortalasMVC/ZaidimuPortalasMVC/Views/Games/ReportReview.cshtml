@@ -17,13 +17,13 @@
 
     <div style="margin-bottom: 15px;">
         <label>Skundo priežastis</label>
-        <textarea asp-for="Reason" rows="5" required></textarea>
+        <textarea maxlength="255" asp-for="Reason" rows="5" required></textarea>
     </div>
 
     <button type="submit">Pateikti skundą</button>
 
-</form>
+<label>Aprašymas</label><textarea asp-for="Description" maxlength="255" required class="form-control"></textarea><div asp-validation-summary="All" class="text-danger"></div></form>
 
 <br />
 
-<a href="/Games">Grįžti į žaidimų katalogą</a>
+<a href="/Games/Index">Grįžti į žaidimų katalogą</a>

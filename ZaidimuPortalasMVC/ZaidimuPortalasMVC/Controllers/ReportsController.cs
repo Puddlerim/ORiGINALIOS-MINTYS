@@ -5,12 +5,13 @@ using ZaidimuPortalasMVC.Models;
 namespace ZaidimuPortalasMVC.Controllers
 {
     // «control» Ataskaitų valdiklis (PA „Žaidimų duomenų ataskaitos peržiūra“, Redaktorius)
-    public class ReportsController : Controller
+    [Microsoft.AspNetCore.Authorization.Authorize(Roles="redaktorius")]
+    public class ReportsController(PortalDb db) : Controller
     {
         // «boundary» Žaidimų duomenų ataskaitos puslapis
         public IActionResult Index()
         {
-            var games = SampleData.Games;
+            var games = db.Games();
 
             var report = new GameReportViewModel
             {

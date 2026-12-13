@@ -31,7 +31,7 @@
                     <strong>Kūrėjas:</strong> @game.Kurejas
                 </p>
                 
-                <form asp-controller="Games"
+                <form asp-controller="Games" asp-action="EditPersonalEntry" method="post"><input type="hidden" name="gameId" value="@game.Id"/><label>Būsena</label><select name="status" class="form-select">@foreach(var status in new[]{"zaidziamas","pabaigtas","pertrauka","nebezaidziamas"}){<option value="@status" selected="@(((List<ZaidimuPortalasMVC.Models.PersonalGameEntry>)ViewBag.Entries).First(e=>e.GameId==game.Id).StatusText==status)">@status</option>}</select><button class="btn btn-primary">Išsaugoti</button></form><form asp-controller="Games"
                       asp-action="Remove"
                       method="post">
 

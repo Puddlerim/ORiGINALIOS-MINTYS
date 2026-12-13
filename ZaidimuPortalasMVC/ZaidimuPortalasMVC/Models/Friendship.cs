@@ -3,7 +3,7 @@ namespace ZaidimuPortalasMVC.Models;
 public class Friendship
 {
     public int Id { get; set; }
-    public string FirstUserId { get; set; } = string.Empty;
-    public string SecondUserId { get; set; } = string.Empty;
+    public int FirstUserId { get; set; }
+    public int SecondUserId { get; set; }
     public DateTime CreatedAt { get; set; } = DateTime.UtcNow;
 }
