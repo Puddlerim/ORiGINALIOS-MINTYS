@@ -1,4 +1,4 @@
-﻿namespace ZaidimuPortalasMVC.Models
+namespace ZaidimuPortalasMVC.Models
 {
     public class Review
     {
@@ -13,5 +13,8 @@
         public string Text { get; set; } = string.Empty;
 
         public DateTime CreatedAt { get; set; }
+        public string UserId { get; set; } = string.Empty;
+        public bool HasSpoilers { get; set; }
+        public string Status { get; set; } = string.Empty;
     }
 }

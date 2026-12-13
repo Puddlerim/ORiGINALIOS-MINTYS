@@ -1,4 +1,4 @@
-﻿namespace ZaidimuPortalasMVC.Models;
+namespace ZaidimuPortalasMVC.Models;
 
 public class SimilarUserViewModel
 {

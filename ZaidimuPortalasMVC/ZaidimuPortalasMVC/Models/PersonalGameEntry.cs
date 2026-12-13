@@ -1,4 +1,4 @@
-﻿
+
 namespace ZaidimuPortalasMVC.Models
 {
     public class PersonalGameEntry
@@ -10,5 +10,7 @@ namespace ZaidimuPortalasMVC.Models
         public int GameId { get; set; }
 
         public DateTime AddedAt { get; set; } = DateTime.Now;
+        public GameStatus Status { get; set; } = GameStatus.Zaidziamas;
+        public int PlayTime { get; set; }
     }
 }

@@ -1,13 +1,5 @@
 namespace ZaidimuPortalasMVC.Models
 {
-    // įrašoBūsena enumeracija iš esybių modelio
-    public enum IrasoBusena
-    {
-        Priimtas,
-        Atmestas,
-        Patvirtintas
-    }
-
     // Administratoriaus sprendimas dėl skundo (Skundas.būsena, sprendimoData, sprendimoKomentaras)
     public class ComplaintDecision
     {

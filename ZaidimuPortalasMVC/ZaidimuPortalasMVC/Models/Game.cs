@@ -1,4 +1,4 @@
-﻿namespace ZaidimuPortalasMVC.Models
+namespace ZaidimuPortalasMVC.Models
 {
     public class Game
     {
@@ -21,5 +21,12 @@
         public List<string> Zanrai { get; set; } = new();
 
         public List<string> Platformos { get; set; } = new();
+        public DateTime? AtnaujinimoData { get; set; }
+        public string? OficialiSvetaine { get; set; }
+        public int ZaidejuSkaicius { get; set; }
+        public int? PublisherId { get; set; }
+        public List<Developer> Developers { get; set; } = new();
+        public List<Genre> Genres { get; set; } = new();
+        public List<Platform> Platforms { get; set; } = new();
     }
 }
