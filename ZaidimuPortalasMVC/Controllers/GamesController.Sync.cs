@@ -242,8 +242,17 @@ public partial class GamesController
                                 oficialiSvetaine=@website,
                                 fk_Leidejasid_Leidejas=@publisher
                                 WHERE id_Zaidimas=@id",
-                                new { id, name, description, released, age,
-                                      cover, website, publisher }, tx);
+                                new
+                                {
+                                    id,
+                                    name,
+                                    description,
+                                    released,
+                                    age,
+                                    cover,
+                                    website,
+                                    publisher
+                                }, tx);
                             c.Execute("DELETE FROM ZaidimoZanrai WHERE fk_Zaidimasid_Zaidimas=@id", new { id }, tx);
                             c.Execute("DELETE FROM ZaidimoKurejai WHERE fk_Zaidimasid_Zaidimas=@id", new { id }, tx);
                         }
