@@ -1,29 +1,78 @@
 @model ZaidimuPortalasMVC.Models.Complaint
 
 @{
-    ViewData["Title"] = "Skųsti atsiliepimą";
+    ViewData["Title"] = "Skundo pateikimas";
 }
 
-<h1>Skųsti atsiliepimą</h1>
+<h1>Skundo pateikimas</h1>
 
-<form asp-controller="Complaints" asp-action="ReportReview" method="post">
+<div class="panel">
 
-    @Html.AntiForgeryToken()
-    <div asp-validation-summary="All" class="text-danger"></div>
+    <form asp-controller="Complaints"
+          asp-action="ReportReview"
+          method="post">
 
-    <input type="hidden" asp-for="ReviewId" />
+        @Html.AntiForgeryToken()
 
-    <p>Naudotojas: @User.Identity?.Name</p>
+        <div asp-validation-summary="All"
+             class="text-danger">
+        </div>
 
-    <div style="margin-bottom: 15px;">
-        <label>Skundo priežastis</label>
-        <textarea maxlength="255" asp-for="Reason" rows="5" required></textarea>
-    </div>
+        <input type="hidden" asp-for="ReviewId"/>
 
-    <button class="btn btn-primary" type="submit">Pateikti skundą</button>
+        <p>Naudotojas: @User.Identity?.Name</p>
 
-<label>Aprašymas</label><textarea asp-for="Description" maxlength="255" required class="form-control"></textarea><div asp-validation-summary="All" class="text-danger"></div></form>
+        <div class="mb-3">
 
-<br />
+            <label asp-for="Reason">
+                Skundo priežastis
+            </label>
 
-<a href="/Games/Index">Grįžti į žaidimų katalogą</a>
+            <textarea asp-for="Reason"
+                      class="form-control"
+                      maxlength="255"
+                      rows="3"
+                      required>
+            </textarea>
+
+        </div>
+
+        <div class="mb-3">
+
+            <label asp-for="Description">
+                Aprašymas
+            </label>
+
+            <textarea asp-for="Description"
+                      class="form-control"
+                      maxlength="255"
+                      rows="5"
+                      required>
+            </textarea>
+
+        </div>
+
+        <button class="btn btn-primary"
+                type="submit">
+            Pateikti skundą
+        </button>
+
+    </form>
+
+    <form asp-controller="Complaints"
+          asp-action="CancelReport"
+          method="post"
+          class="mt-2">
+
+        <input type="hidden"
+               name="reviewId"
+               value="@Model.ReviewId"/>
+
+        <button class="btn btn-secondary"
+                type="submit">
+            Atšaukti
+        </button>
+
+    </form>
+
+</div>

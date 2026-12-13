@@ -1,2 +1,109 @@
-@{ViewData["Title"]="Sinchronizacijos rezultatai";}
-<h1>Sinchronizacijos rezultatai</h1><p>Patikrinta: @ViewBag.Checked iš 100 žaidimų.</p><div class="grid"><section class="panel"><h2>@ViewBag.Added</h2><p>Pridėta</p></section><section class="panel"><h2>@ViewBag.Skipped</h2><p>Nepavyko importuoti</p></section><section class="panel"><h2>@ViewBag.Protected</h2><p>Išsaugoti be pakeitimų</p></section></div>@if(ViewBag.ImportError!=null){<p class="alert alert-warning">@ViewBag.ImportError</p>}<a class="btn btn-primary" asp-controller="Games" asp-action="Index">Žaidimų katalogas</a> <a class="btn btn-secondary" asp-controller="Games" asp-action="Sync">Grįžti į API</a>
+@{
+    ViewData["Title"] = "Sinchronizavimo rezultatai";
+
+    int checkedCount = ViewBag.Checked ?? 0;
+    int added = ViewBag.Added ?? 0;
+    int preserved = ViewBag.Protected ?? 0;
+    int skipped = ViewBag.Skipped ?? 0;
+    int failed = ViewBag.Failed ?? 0;
+
+    string? error = ViewBag.ImportError;
+
+    var names = ViewBag.AddedNames as List<string>
+        ?? new();
+}
+
+<h1>Sinchronizavimo rezultatai</h1>
+
+@if (!string.IsNullOrWhiteSpace(error))
+{
+    <div class="alert alert-warning">
+        @error
+    </div>
+}
+else
+{
+    <div class="alert alert-success">
+        Sinchronizavimas baigtas sėkmingai.
+    </div>
+}
+
+<div class="grid">
+
+    <div class="card">
+        <div class="cardbody">
+            <p>Patikrinta</p>
+            <h1>@checkedCount / 150</h1>
+        </div>
+    </div>
+
+    <div class="card">
+        <div class="cardbody">
+            <p>Pridėta naujų</p>
+            <h1 style="color:#22A06B">@added</h1>
+        </div>
+    </div>
+
+    <div class="card">
+        <div class="cardbody">
+            <p>Jau egzistuoja</p>
+            <h1>@preserved</h1>
+        </div>
+    </div>
+
+    <div class="card">
+        <div class="cardbody">
+            <p>Netinkami duomenys</p>
+            <h1 style="color:#DF873D">@skipped</h1>
+        </div>
+    </div>
+
+    @if (failed > 0)
+    {
+        <div class="card">
+            <div class="cardbody">
+                <p>Nepavyko įrašyti</p>
+                <h1 style="color:#CF5555">@failed</h1>
+            </div>
+        </div>
+    }
+
+</div>
+
+@if (names.Count > 0)
+{
+    <div class="panel mt-3">
+
+        <h2>Pridėti žaidimai</h2>
+
+        <div style="max-height:350px;overflow-y:auto">
+
+            <ol>
+                @foreach (var name in names)
+                {
+                    <li style="padding:5px">
+                        @name
+                    </li>
+                }
+            </ol>
+
+        </div>
+
+    </div>
+}
+
+<div class="actions mt-3">
+
+    <a class="btn btn-primary"
+       asp-controller="Games"
+       asp-action="Sync">
+        Grįžti į sinchronizavimą
+    </a>
+
+    <a class="btn btn-secondary"
+       asp-controller="Games"
+       asp-action="Index">
+        Žaidimų katalogas
+    </a>
+
+</div>

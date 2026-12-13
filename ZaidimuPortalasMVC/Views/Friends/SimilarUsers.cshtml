@@ -1,42 +1,117 @@
-@model List<ZaidimuPortalasMVC.Models.SimilarUserViewModel>
+@using ZaidimuPortalasMVC.Controllers
+@model List<FriendsController.SimilarAccount>
 
 @{
     ViewData["Title"] = "Panašūs naudotojai";
 }
 
-<div class="container mt-4">
+<h1>Panašūs naudotojai</h1>
 
-    <h2>Panašūs naudotojai</h2>
+<p>
+    Naudotojų paskyros atrinktos pagal
+    asmeniniuose žaidimų sąrašuose esančių žanrų panašumą.
+</p>
 
-    <p>Naudotojai, turintys panašių žaidimų kaip jūs.</p>
+@if (ViewBag.Message is string message)
+{
+    <div class="alert alert-warning">
+        @message
+    </div>
+}
 
-    <table class="table table-striped">
-        <thead>
-            <tr>
-                <th>Naudotojas</th>
-                <th>Bendri žaidimai</th>
-                <th>Panašumas</th>
-            </tr>
-        </thead>
+<div class="grid">
 
-        <tbody>
-            @foreach (var user in Model)
-            {
-                <tr>
-                    <td>@user.Username</td>
+    @foreach (var account in Model)
+    {
+        var tooltip = $"Panašumas: {account.Similarity:0.##} %";
 
-                    <td>@user.CommonGames</td>
+        var levelStyle =
+            $"display:inline-block;background:{account.Color};" +
+            "color:#202020;padding:7px 12px;border-radius:7px;" +
+            "font-weight:700;cursor:help;";
 
-                    <td>
-                        <div class="progress">
-                            <div class="progress-bar bg-success"
-                                 style="width: @(user.SimilarityPercentage.ToString(System.Globalization.CultureInfo.InvariantCulture))%">
-                                @user.SimilarityPercentage%
-                            </div>
+        var initial = string.IsNullOrEmpty(account.Username)
+            ? "?"
+            : account.Username[0].ToString().ToUpperInvariant();
+
+        var hasAvatar =
+            Uri.TryCreate(account.AvatarUrl,
+                UriKind.Absolute, out var avatar)
+            && avatar.Scheme == "https";
+
+        <article class="card">
+            <div class="cardbody">
+
+                <div style="display:flex;align-items:center;gap:12px;margin-bottom:16px;">
+
+                    @if (hasAvatar)
+                    {
+                        <img src="@account.AvatarUrl"
+                             alt="Paskyros nuotrauka"
+                             style="width:60px;height:60px;border-radius:50%;object-fit:cover;" />
+                    }
+                    else
+                    {
+                        <div style="width:60px;height:60px;border-radius:50%;background:#6C596E;color:white;display:grid;place-items:center;font-size:24px;">
+                            @initial
                         </div>
-                    </td>
-                </tr>
-            }
-        </tbody>
-    </table>
+                    }
+
+                    <div>
+                        <h3 style="margin:0;">
+                            @account.Username
+                        </h3>
+
+                        <p style="margin:0;">
+                            @account.FirstName
+                        </p>
+                    </div>
+
+                </div>
+
+                <span title="@tooltip"
+                      tabindex="0"
+                      style="@levelStyle">
+                    @account.Level
+                </span>
+
+                <hr />
+
+                <strong>Sutapimai:</strong>
+
+                @if (account.Games.Count > 0)
+                {
+                    <p class="mt-2">
+                        <strong>Žaidimai:</strong>
+                        @string.Join(", ", account.Games)
+                    </p>
+                }
+
+                @if (account.Genres.Count > 0)
+                {
+                    <p class="mt-2">
+                        <strong>Žanrai:</strong>
+                        @string.Join(", ", account.Genres)
+                    </p>
+                }
+
+                @if (account.Developers.Count > 0)
+                {
+                    <p class="mt-2">
+                        <strong>Kūrėjai:</strong>
+                        @string.Join(", ", account.Developers)
+                    </p>
+                }
+
+                <a class="btn btn-primary"
+                   asp-controller="Friends"
+                   asp-action="Details"
+                   asp-route-id="@account.Id">
+                    Peržiūrėti paskyrą
+                </a>
+
+            </div>
+        </article>
+    }
+
 </div>

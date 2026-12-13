@@ -1,10 +1,35 @@
-@{ViewData["Title"]="Žaidimų API";}
+@{
+    ViewData["Title"] = "Žaidimų duomenų sinchronizavimas";
+}
+
 <h1>Žaidimų duomenų sinchronizavimas</h1>
-<section class="panel">
+
+<div class="panel">
+
     <h2>RAWG API</h2>
-    <p>Vienu sinchronizavimu patikrinama iki 100 žaidimų. Žaidimai be pavadinimo arba išleidimo datos neimportuojami. Jau esantys žaidimai neperrašomi.</p>
-    <form asp-controller="Games" asp-action="ImportRawg" method="post" class="actions" onsubmit="this.querySelector('button').disabled=true; this.querySelector('button').textContent='Sinchronizuojama…';">
-        <button class="btn btn-primary">Sinchronizuoti</button>
+
+    <p>
+        Sinchronizavimo metu patikrinama iki 150 žaidimų.
+        Nauji žaidimai įtraukiami į katalogą.
+        Esamų žaidimų duomenys neperrašomi.
+    </p>
+
+    <form asp-controller="Games"
+          asp-action="ImportRawg"
+          method="post"
+          onsubmit="this.querySelector('button').disabled=true;
+                    this.querySelector('button').innerText='Sinchronizuojama…';">
+
+        <button class="btn btn-primary" type="submit">
+            Sinchronizuoti
+        </button>
+
     </form>
-</section>
-<a class="btn btn-secondary" asp-controller="Games" asp-action="Home">Grįžti į pagrindinį</a>
+
+</div>
+
+<a class="btn btn-secondary mt-3"
+   asp-controller="Games"
+   asp-action="Home">
+    Grįžti į pagrindinį puslapį
+</a>

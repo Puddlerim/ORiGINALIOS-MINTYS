@@ -1,3 +1,4 @@
+
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.Authorization;
 using ZaidimuPortalasMVC.Data;
@@ -203,6 +204,9 @@ public partial class GamesController(PortalDb db) : Controller
 
         tx.Commit();
 
+        TempData["Success"] =
+            "Žaidimo informacija atnaujinta.";
+
         return RedirectToAction(nameof(Details),
             new { id = g.Id });
     }
@@ -236,6 +240,8 @@ public partial class GamesController(PortalDb db) : Controller
     [Authorize, HttpPost]
     public IActionResult EditPersonalEntry(int gameId, string status)
     {
+        var uid = User.AccountId();
+
         if (!new[]
         {
             "zaidziamas",
@@ -244,7 +250,18 @@ public partial class GamesController(PortalDb db) : Controller
             "nebezaidziamas"
         }.Contains(status))
         {
-            return BadRequest();
+            TempData["Error"] =
+                "Pasirinkta netinkama žaidimo būsena.";
+
+            return RedirectToAction(nameof(EditPersonalEntry));
+        }
+
+        if (!db.Entries(uid).Any(e => e.GameId == gameId))
+        {
+            TempData["Error"] =
+                "Žaidimo įrašas asmeniniame sąraše nerastas.";
+
+            return RedirectToAction(nameof(EditPersonalEntry));
         }
 
         db.Execute(
@@ -254,10 +271,13 @@ public partial class GamesController(PortalDb db) : Controller
               AND fk_Zaidimasid_Zaidimas=@gameId",
             new
             {
-                uid = User.AccountId(),
+                uid,
                 gameId,
                 status
             });
+
+        TempData["Success"] =
+            "Žaidimo įrašas atnaujintas.";
 
         return RedirectToAction(nameof(EditPersonalEntry));
     }
@@ -266,7 +286,11 @@ public partial class GamesController(PortalDb db) : Controller
     public IActionResult Add(int gameId)
     {
         if (!db.Games().Any(g => g.Id == gameId))
-            return NotFound();
+        {
+            TempData["Error"] = "Žaidimas nerastas.";
+
+            return RedirectToAction(nameof(Index));
+        }
 
         using var c = db.Open();
         using var tx = c.BeginTransaction();
@@ -283,24 +307,30 @@ public partial class GamesController(PortalDb db) : Controller
               AND fk_Zaidimasid_Zaidimas=@gameId",
             new { uid, gameId }, tx) > 0)
         {
-            TempData["Error"] = "Žaidimas jau sąraše.";
-        }
-        else
-        {
-            c.Execute(
-                @"INSERT INTO AsmeninioSarasoIrasai
-                (
-                    pridejimoData,
-                    zaidimoLaikas,
-                    busena,
-                    fk_Naudotojasid_Naudotojas,
-                    fk_Zaidimasid_Zaidimas
-                )
-                VALUES(CURDATE(),0,'zaidziamas',@uid,@gameId)",
-                new { uid, gameId }, tx);
+            TempData["Error"] =
+                "Žaidimas jau yra asmeniniame sąraše.";
+
+            tx.Commit();
+
+            return RedirectToAction(nameof(Index));
         }
 
+        c.Execute(
+            @"INSERT INTO AsmeninioSarasoIrasai
+            (
+                pridejimoData,
+                zaidimoLaikas,
+                busena,
+                fk_Naudotojasid_Naudotojas,
+                fk_Zaidimasid_Zaidimas
+            )
+            VALUES(CURDATE(),0,'zaidziamas',@uid,@gameId)",
+            new { uid, gameId }, tx);
+
         tx.Commit();
+
+        TempData["Success"] =
+            "Žaidimas pridėtas į asmeninį sąrašą.";
 
         return RedirectToAction(nameof(Index));
     }
@@ -308,15 +338,28 @@ public partial class GamesController(PortalDb db) : Controller
     [Authorize, HttpPost]
     public IActionResult Remove(int gameId)
     {
+        var uid = User.AccountId();
+
+        if (!db.Entries(uid).Any(e => e.GameId == gameId))
+        {
+            TempData["Error"] =
+                "Žaidimo įrašas asmeniniame sąraše nerastas.";
+
+            return RedirectToAction(nameof(EditPersonalEntry));
+        }
+
         db.Execute(
             @"DELETE FROM AsmeninioSarasoIrasai
               WHERE fk_Naudotojasid_Naudotojas=@uid
               AND fk_Zaidimasid_Zaidimas=@gameId",
             new
             {
-                uid = User.AccountId(),
+                uid,
                 gameId
             });
+
+        TempData["Success"] =
+            "Žaidimas pašalintas iš asmeninio sąrašo.";
 
         return RedirectToAction(nameof(EditPersonalEntry));
     }
