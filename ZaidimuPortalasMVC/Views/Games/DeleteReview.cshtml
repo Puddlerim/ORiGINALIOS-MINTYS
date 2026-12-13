@@ -1,0 +1,2 @@
+@model Review
+<h1>Ištrinti atsiliepimą?</h1><section class="panel"><p>@Model.GameName</p><p>@Model.Text</p><form asp-controller="Reviews" asp-action="Delete" asp-route-id="@Model.Id" method="post" class="actions"><button class="btn btn-danger">Ištrinti</button><a class="btn btn-secondary" asp-controller="Games" asp-action="Details" asp-route-id="@Model.GameId">Atšaukti</a></form></section>

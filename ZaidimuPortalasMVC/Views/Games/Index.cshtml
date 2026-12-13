@@ -1,0 +1,5 @@
+@model List<Game>
+@{ViewData["Title"]="Žaidimų katalogas";}
+<div class="sectionhead"><h1>Žaidimų katalogas</h1><a class="btn btn-secondary" asp-controller="Recommendations" asp-action="Index">Rekomendacijos</a></div>
+<partial name="_Filters" model="Model"/>
+<div class="grid">@foreach(var game in Model){<partial name="_GameCard" model="game"/>}</div>

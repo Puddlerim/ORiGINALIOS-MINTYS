@@ -1,0 +1,138 @@
+<!DOCTYPE html>
+
+<html lang="lt">
+<head>
+    <meta charset="utf-8"/>
+
+    <meta name="viewport"
+          content="width=device-width, initial-scale=1"/>
+
+    <title>@ViewData["Title"] · Žaidimų portalas</title>
+
+    <link rel="icon" href="~/favicon.png"/>
+
+    <link rel="stylesheet"
+          href="~/lib/bootstrap/dist/css/bootstrap.min.css"/>
+
+    <link rel="stylesheet"
+          href="~/css/site.css"
+          asp-append-version="true"/>
+</head>
+
+<body>
+    <header>
+        <nav>
+            <a class="brand"
+               asp-controller="Games"
+               asp-action="Home">
+
+                <img src="~/favicon.png" alt=""/>
+                Žaidimų portalas
+            </a>
+
+            <div class="links">
+
+                @if (User.Identity?.IsAuthenticated == true)
+                {
+                    <a asp-controller="Games"
+                       asp-action="Index">
+                        Žaidimai
+                    </a>
+
+                    <a asp-controller="WeeklyGame"
+                       asp-action="Index">
+                        Savaitinis žaidimas
+                    </a>
+
+                    <a asp-controller="Friends"
+                       asp-action="Notifications">
+                        Pranešimai
+                    </a>
+
+                    <a asp-controller="Profile"
+                       asp-action="Index">
+                        Mano paskyra
+                    </a>
+
+                    @if (User.IsInRole("administratorius"))
+                    {
+                        <a asp-controller="Games"
+                           asp-action="Sync">
+                            Žaidimų API
+                        </a>
+
+                        <a asp-controller="Complaints"
+                           asp-action="Index">
+                            Skundai
+                        </a>
+                    }
+
+                    @if (User.IsInRole("redaktorius"))
+                    {
+                        <a asp-controller="Reports"
+                           asp-action="Index">
+                            Žaidimų katalogo ataskaita
+                        </a>
+                    }
+
+                    <form asp-controller="Profile"
+                          asp-action="Logout"
+                          method="post"
+                          onsubmit="return confirm('Ar tikrai atsijungti?')">
+
+                        <button class="btn btn-secondary">
+                            Atsijungti
+                        </button>
+                    </form>
+                }
+                else
+                {
+                    <a asp-controller="Profile"
+                       asp-action="Register">
+                        Registruotis
+                    </a>
+
+                    <a class="btn btn-primary"
+                       asp-controller="Profile"
+                       asp-action="Login">
+                        Prisijungti
+                    </a>
+                }
+            </div>
+        </nav>
+    </header>
+
+    <main>
+        @if (TempData["Error"] is string msg)
+        {
+            <div class="alert alert-warning">
+                @msg
+            </div>
+        }
+
+        @if (TempData["Success"] is string success)
+        {
+            <div class="alert alert-success">
+                @success
+            </div>
+        }
+
+        @RenderBody()
+    </main>
+
+    <footer>
+        <span>© 2026 Žaidimų portalas</span>
+
+        <a href="https://rawg.io/">
+            Žaidimų duomenys: RAWG
+        </a>
+    </footer>
+
+    <script src="~/lib/jquery/dist/jquery.min.js"></script>
+
+    <script src="~/lib/bootstrap/dist/js/bootstrap.bundle.min.js">
+    </script>
+
+    @await RenderSectionAsync("Scripts", required: false)
+</body>
+</html>

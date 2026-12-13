@@ -1,0 +1,19 @@
+@model Game
+@{ViewData["Title"]="Redaguoti žaidimą";}
+<h1>Redaguoti žaidimą</h1>
+<form asp-action="EditGame" method="post" class="panel edit-grid">
+<input asp-for="Id" type="hidden" />
+<label>Pavadinimas<input asp-for="Pavadinimas" maxlength="255" required /></label>
+<label>Amžiaus reitingas<input asp-for="AmziausReitingas" maxlength="255" required /></label>
+<label>Išleidimo data<input asp-for="IsleidimoData" type="date" required /></label>
+<label>Atnaujinimo data<input asp-for="AtnaujinimoData" type="date" /></label>
+<label>Žaidėjų skaičius<input asp-for="ZaidejuSkaicius" type="number" min="0" required /></label>
+<label>Viršelio URL<input asp-for="VirselioUrl" maxlength="255" /></label>
+<label>Oficiali svetainė<input asp-for="OficialiSvetaine" maxlength="255" /></label>
+<label>Leidėjas<select name="Leidejas">@foreach(var x in (IEnumerable<string>)ViewBag.Publishers){<option selected="@(x==Model.Leidejas)">@x</option>}</select></label>
+<label class="wide">Aprašymas<textarea asp-for="Aprasymas" maxlength="255" rows="4"></textarea></label>
+<label class="wide">Kūrėjai (atskirti kableliais)<input asp-for="Kurejas" required /><small>Galimi: @string.Join(", ",(IEnumerable<string>)ViewBag.Developers)</small></label>
+<label>Žanrai<input name="Zanrai" value="@string.Join(", ",Model.Zanrai)" required /><small>Galimi: @string.Join(", ",(IEnumerable<string>)ViewBag.Genres)</small></label>
+<label>Platformos<input name="Platformos" value="@(Model.Platformos.Count == 0 ? "-" : string.Join(", ", Model.Platformos))" required /><small>Galimos: @string.Join(", ",(IEnumerable<string>)ViewBag.Platforms)</small></label>
+<div class="wide actions"><button class="btn btn-primary">Išsaugoti</button><a class="btn btn-secondary" asp-action="Details" asp-route-id="@Model.Id">Atšaukti</a></div>
+</form>

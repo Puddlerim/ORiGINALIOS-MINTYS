@@ -1,0 +1,84 @@
+@model ZaidimuPortalasMVC.Models.Game
+
+@{
+    ViewData["Title"] = Model.Pavadinimas;
+}
+
+@if(User.IsInRole("redaktorius")){<a class="btn btn-primary" href="/Games/EditGame/@Model.Id">Redaguoti žaidimą</a>}
+
+<h1>@Model.Pavadinimas</h1>
+@if(Uri.TryCreate(Model.VirselioUrl,UriKind.Absolute,out var cover)&&cover.Scheme=="https"){<img class="detail-cover" src="@Model.VirselioUrl" alt="@Model.Pavadinimas"/>}
+
+<p>@Model.Aprasymas</p>
+
+<hr />
+
+<h3>Žaidimo informacija</h3>
+
+<p><strong>Kūrėjas:</strong> @Model.Kurejas</p>
+<p><strong>Leidėjas:</strong> @Model.Leidejas</p>
+<p><strong>Išleidimo data:</strong> @(Model.IsleidimoData?.ToString("yyyy-MM-dd") ?? "-")</p>
+<p><strong>Amžiaus reitingas:</strong> @Model.AmziausReitingas</p>
+<p><strong>Žanrai:</strong> @string.Join(", ", Model.Zanrai)</p>
+<p><strong>Platformos:</strong> @(Model.Platformos.Count == 0 ? "-" : string.Join(", ", Model.Platformos))</p>
+
+<p><strong>Atnaujinta:</strong> @Model.AtnaujinimoData?.ToString("yyyy-MM-dd")</p><p><strong>Žaidėjų skaičius:</strong> @Model.ZaidejuSkaicius</p><p><strong>Oficiali svetainė:</strong> @Model.OficialiSvetaine</p><hr />
+
+<a class="btn btn-secondary" href="/Games/Index">Grįžti į žaidimų katalogą</a>
+
+<hr />
+
+<a class="btn btn-primary" href="/Reviews/CreateReview/@Model.Id">
+    Rašyti atsiliepimą
+</a>
+
+<hr />
+
+<h2>Atsiliepimai</h2>
+
+@if (ViewBag.Reviews.Count == 0)
+{
+    <p>Šis žaidimas dar neturi atsiliepimų.</p>
+}
+else
+{
+    @foreach (var review in ViewBag.Reviews)
+    {
+        <div class="panel">
+            <h3>@review.Username</h3>
+
+            <p><strong>Įvertinimas:</strong> @review.Rating / 10</p>
+
+            @if(review.HasSpoilers){<details><summary>Yra spoilerių</summary><p>@review.Text</p></details>}else{<p>@review.Text</p>}
+
+            <small>Parašyta: @review.CreatedAt.ToShortDateString()</small>
+            <br />
+
+            
+            <div class="d-flex flex-wrap gap-2 mt-3">
+
+                @if (User.Identity?.Name == (string)review.Username)
+                {
+                <a href="/Reviews/EditReview/@review.Id"
+                   class="btn btn-outline-primary btn-sm">
+                    Redaguoti atsiliepimą
+                </a>
+                }
+
+                <a href="/Complaints/ReportReview/@review.Id"
+                   class="btn btn-outline-secondary btn-sm">
+                    Skųsti atsiliepimą
+                </a>
+
+                @if (User.Identity?.Name == (string)review.Username)
+                {
+                    <a class="btn btn-outline-danger btn-sm" asp-controller="Reviews" asp-action="ConfirmDelete" asp-route-id="@review.Id">Ištrinti atsiliepimą</a>
+                }
+
+            </div>
+
+
+
+        </div>
+    }
+}

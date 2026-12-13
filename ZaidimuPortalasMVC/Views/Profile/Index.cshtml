@@ -1,0 +1,14 @@
+@model User
+@{ViewData["Title"]="Mano paskyra";}
+<h1>Mano paskyra</h1>
+<section class="panel account-intro">
+@if(Uri.TryCreate(Model.AvatarUrl,UriKind.Absolute,out var avatar)&&avatar.Scheme=="https"){
+<img class="account-avatar" src="@Model.AvatarUrl" alt="Paskyros nuotrauka"/>
+}else{<div class="account-avatar avatar-placeholder">@Model.UserName</div>}
+<div><h2>Sveiki, @Model.FirstName!</h2><p>@Model.Description</p></div>
+</section>
+<div class="account-grid">
+<section class="panel account-actions"><h2>Mano žaidimai</h2><a class="btn btn-primary" asp-controller="Games" asp-action="PersonalList">Mano žaidimų sąrašas</a><a class="btn btn-secondary" asp-controller="ProfileExport" asp-action="Index">Eksportuoti paskyros duomenis į PDF</a></section>
+<section class="panel account-actions"><h2>Bendruomenė</h2><a class="btn btn-primary" asp-controller="Friends" asp-action="Index">Mano draugai</a><a class="btn btn-secondary" asp-controller="Profile" asp-action="Users">Naudotojų paskyros</a><a class="btn btn-secondary" asp-controller="Friends" asp-action="SimilarUsers">Panašūs naudotojai</a></section>
+<section class="panel account-actions"><h2>Paskyros valdymas</h2><a class="btn btn-primary" asp-action="Edit">Redaguoti paskyrą</a><a class="btn btn-danger" asp-action="Settings">Pašalinti paskyrą</a></section>
+</div>

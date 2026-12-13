@@ -1,0 +1,73 @@
+@model List<Game>
+
+@{
+    ViewData["Title"] = "Pagrindinis";
+    bool loggedIn = User.Identity?.IsAuthenticated == true;
+}
+
+<section class="hero">
+    <div>
+        <h1>Atrask. Žaisk.<br/><em>Dalinkis.</em></h1>
+
+        <p>
+            Vienoje vietoje atrask naujus žaidimus,
+            susikurk savo kolekciją ir rask bendraminčių.
+        </p>
+
+        <div class="actions">
+            @if (loggedIn)
+            {
+                <a class="btn btn-primary"
+                   asp-controller="Games"
+                   asp-action="Index">
+                    Naršyti žaidimus
+                </a>
+
+                <a class="btn btn-secondary"
+                   asp-controller="WeeklyGame"
+                   asp-action="Index">
+                    Savaitinis žaidimas
+                </a>
+            }
+            else
+            {
+                <a class="btn btn-primary"
+                   asp-controller="Profile"
+                   asp-action="Register">
+                    Registruotis
+                </a>
+
+                <a class="btn btn-secondary"
+                   asp-controller="Profile"
+                   asp-action="Login">
+                    Prisijungti
+                </a>
+            }
+        </div>
+    </div>
+
+    <div class="heroart">
+        @if (ViewBag.HeroGame is Game hero)
+        {
+            <img class="hero-cover"
+                 src="@hero.VirselioUrl"
+                 alt="@hero.Pavadinimas"/>
+        }
+        else
+        {
+            <div class="orb"></div>
+        }
+    </div>
+</section>
+
+<div class="sectionhead">
+    <h2>Žaidimų katalogas</h2>
+</div>
+
+<div class="grid">
+    @foreach (var g in Model)
+    {
+        <partial name="~/Views/Games/_GameCard.cshtml"
+                 model="g"/>
+    }
+</div>

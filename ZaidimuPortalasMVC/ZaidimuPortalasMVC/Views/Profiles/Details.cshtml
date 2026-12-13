@@ -1,2 +1,0 @@
-@model ZaidimuPortalasMVC.Models.User
-<h1>@Model.UserName</h1><p>@Model.Description</p>@if(!string.IsNullOrEmpty(Model.AvatarUrl)){<img src="@Model.AvatarUrl" width="120" alt="Profilio nuotrauka"/>}<form asp-controller="Friends" asp-action="Invite" method="post"><input type="hidden" name="id" value="@Model.Id"/><label>Žinutė</label><input name="message" maxlength="255" class="form-control"/><button class="btn btn-primary">Siųsti kvietimą draugauti</button></form>

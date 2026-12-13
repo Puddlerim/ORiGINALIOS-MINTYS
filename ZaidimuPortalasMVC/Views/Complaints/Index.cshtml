@@ -1,0 +1,10 @@
+@model IReadOnlyList<Complaint>
+@{ViewData["Title"]="Skundai"; var reviews=(List<Review>)ViewBag.Reviews;}
+<h1>Skundai</h1>
+@foreach(var group in new[]{(IrasoBusena.Priimtas,"Neišnagrinėti"),(IrasoBusena.Patvirtintas,"Patvirtinti"),(IrasoBusena.Atmestas,"Atmesti")}){
+ var rows=Model.Where(x=>x.Status==group.Item1).ToList();
+ <section class="panel"><h2>@group.Item2 (@rows.Count)</h2><div class="table-responsive"><table class="table"><thead><tr><th>Data</th><th>Pateikė</th><th>Žaidimas</th><th>Priežastis</th><th>Veiksmas</th></tr></thead><tbody>
+ @if(rows.Count==0){<tr><td colspan="5">Skundų nėra.</td></tr>}
+ @foreach(var s in rows){<tr><td>@s.CreatedAt.ToString("yyyy-MM-dd")</td><td>@s.Username</td><td>@(reviews.Find(r=>r.Id==s.ReviewId)?.GameName)</td><td>@s.Reason</td><td><a class="btn btn-primary" asp-action="Details" asp-route-id="@s.Id">Peržiūrėti</a></td></tr>}
+ </tbody></table></div></section>
+}

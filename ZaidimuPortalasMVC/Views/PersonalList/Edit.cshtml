@@ -1,0 +1,60 @@
+@model List<ZaidimuPortalasMVC.Models.Game>
+@{
+    ViewData["Title"] = "Asmeninio sąrašo redagavimas";
+}
+
+<div class="container mt-4">
+
+    <h1>Asmeninio žaidimų sąrašo redagavimas</h1>
+    <hr />
+
+    <p>Šiame puslapyje galite tvarkyti savo asmeninį žaidimų sąrašą.</p>
+
+    @foreach (var game in Model)
+    {
+        <div class="card shadow-sm mt-4">
+            <div class="card-body">
+
+                <h4>@game.Pavadinimas</h4>
+
+                <p>
+                    <strong>Žanras:</strong>
+                    @string.Join(", ", game.Zanrai)
+                </p>
+
+                <p>
+                    <strong>Platformos:</strong>
+                    @(game.Platformos.Count == 0 ? "-" : string.Join(", ", game.Platformos))
+                </p>
+
+                <p>
+                    <strong>Kūrėjas:</strong> @game.Kurejas
+                </p>
+                
+                <form asp-controller="Games" asp-action="EditPersonalEntry" method="post"><input type="hidden" name="gameId" value="@game.Id"/><label>Būsena</label><select name="status" class="form-select">@foreach(var status in new[]{"zaidziamas","pabaigtas","pertrauka","nebezaidziamas"}){<option value="@status" selected="@(((List<ZaidimuPortalasMVC.Models.PersonalGameEntry>)ViewBag.Entries).First(e=>e.GameId==game.Id).StatusText==status)">@PersonalGameEntry.StatusLabel(status)</option>}</select><button class="btn btn-primary">Išsaugoti</button></form><form asp-controller="Games"
+                      asp-action="Remove"
+                      method="post">
+
+                    @Html.AntiForgeryToken()
+
+                    <input type="hidden"
+                           name="gameId"
+                           value="@game.Id" />
+
+                    <button type="submit" class="btn btn-danger">
+                        Pašalinti iš sąrašo
+                    </button>
+                </form>
+
+
+            </div>
+        </div>
+    }
+
+    <a asp-controller="Games"
+       asp-action="PersonalList"
+       class="btn btn-secondary mt-4">
+        Grįžti į mano žaidimų sąrašą
+    </a>
+
+</div>

@@ -1,0 +1,11 @@
+@{ViewData["Title"]="Savaitinis žaidimas";}
+<section class="panel text-center"><h1>Atspėk žaidimą</h1>
+@if(ViewBag.Available==true){
+ int length=ViewBag.Length;int attempts=ViewBag.Attempts;var history=(List<WeeklyGuess>)ViewBag.History;int missing=Math.Max(0,attempts-history.Count);
+ <p>Atspėkite šios savaitės žaidimą per 6 bandymus. Tarpai neskaičiuojami.</p><p><strong>Žanrai:</strong> @ViewBag.Genres · <strong>Platformos:</strong> @ViewBag.Platforms</p>
+ @if(!string.IsNullOrWhiteSpace((string?)ViewBag.Hint)){<p>Užuomina: @ViewBag.Hint</p>}
+ <div class="wordle-board" id="board">@for(int row=0;row<6;row++){<div class="wordle-row" data-row="@row">@for(int col=0;col<length;col++){var entry=row>=missing&&row-missing<history.Count?history[row-missing]:null;var status=entry!=null&&col<entry.Status.Length?entry.Status[col]:"";var letter=entry!=null&&col<entry.Text.Length?entry.Text[col].ToString():row<missing?"·":"";<span class="wordle-cell @(status==""?"":"wordle-"+status)">@letter</span>}</div>}</div>
+ <p>Bandymai: @attempts / 6 · Žalia: vieta teisinga · Geltona: kita vieta · Pilka: nėra</p><p role="status">@TempData["Guess"]</p>
+ @if(ViewBag.Done==true){<h2>@(ViewBag.Won==true?"Atspėjote!":"Bandymai baigėsi")</h2><p>Atsakymas: @ViewBag.Answer</p>}else{<form asp-action="Guess" method="post" class="actions justify-content-center"><input name="guess" id="guess" maxlength="255" required autocomplete="off" placeholder="Žaidimo pavadinimas"/><button class="btn btn-primary">Spėti</button></form><script>document.getElementById('guess').addEventListener('input',e=>{const cells=document.querySelectorAll('[data-row="@attempts"] .wordle-cell');const s=e.target.value.replace(/\s/g,'').toUpperCase();cells.forEach((c,i)=>c.textContent=s[i]||'');});</script>}
+}else{<p>Kol kas kataloge nėra žaidimų.</p>}
+<a class="btn btn-secondary mt-3" asp-controller="Games" asp-action="Home">Grįžti į pagrindinį</a></section>

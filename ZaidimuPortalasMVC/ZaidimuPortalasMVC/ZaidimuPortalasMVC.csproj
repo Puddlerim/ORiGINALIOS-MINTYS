@@ -1,4 +1,0 @@
-<Project Sdk="Microsoft.NET.Sdk.Web">
-<PropertyGroup><TargetFramework>net10.0</TargetFramework><Nullable>enable</Nullable><ImplicitUsings>enable</ImplicitUsings><UserSecretsId>aspnet-ZaidimuPortalasMVC-e1fc08af-2216-4a6b-bbf6-e03a0828591e</UserSecretsId></PropertyGroup>
-<ItemGroup><PackageReference Include="MySqlConnector" Version="3.0.0"/><PackageReference Include="Dapper" Version="2.1.100"/></ItemGroup>
-</Project>

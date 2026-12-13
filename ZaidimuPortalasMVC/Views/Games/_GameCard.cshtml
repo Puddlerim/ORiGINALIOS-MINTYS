@@ -1,0 +1,54 @@
+@model Game
+
+<article class="card game-item"
+         data-title="@Model.Pavadinimas"
+         data-genres="@string.Join("|", Model.Zanrai)"
+         data-platforms="@string.Join("|", Model.Platformos)">
+
+    @if (Uri.TryCreate(Model.VirselioUrl,
+         UriKind.Absolute, out var cover)
+         && cover.Scheme == "https")
+    {
+        <img class="game-cover"
+             src="@Model.VirselioUrl"
+             alt="@Model.Pavadinimas"
+             loading="lazy"/>
+    }
+    else
+    {
+        <div class="art">
+            <span>@Model.Pavadinimas</span>
+        </div>
+    }
+
+    <div class="cardbody">
+        <h3>@Model.Pavadinimas</h3>
+
+        <p>@string.Join(" · ", Model.Zanrai)</p>
+
+        @if (User.Identity?.IsAuthenticated == true)
+        {
+            <div class="actions">
+                <a class="btn btn-primary"
+                   asp-controller="Games"
+                   asp-action="Details"
+                   asp-route-id="@Model.Id">
+                    Peržiūrėti
+                </a>
+
+                <form asp-controller="Games"
+                      asp-action="Add"
+                      method="post">
+
+                    <input type="hidden"
+                           name="gameId"
+                           value="@Model.Id"/>
+
+                    <button class="btn btn-secondary">
+                        Pridėti į sąrašą
+                    </button>
+                </form>
+            </div>
+        }
+    </div>
+</article>
