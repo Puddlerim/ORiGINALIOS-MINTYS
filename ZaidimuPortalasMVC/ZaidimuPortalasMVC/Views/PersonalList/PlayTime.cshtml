@@ -1,4 +1,4 @@
-﻿@model ZaidimuPortalasMVC.Models.Game
+@model ZaidimuPortalasMVC.Models.Game
 @{
     ViewData["Title"] = "Žaidimo laiko įvedimas";
 }
@@ -13,7 +13,7 @@
 
             <h4>@Model.Pavadinimas</h4>
 
-            <p><strong>Dabartinis žaidimo laikas:</strong> 120 val.</p>
+            <p><strong>Dabartinis žaidimo laikas:</strong> Dar nenuskaitomas</p>
 
             <div class="mb-3">
                 <label class="form-label">Naujas žaidimo laikas (valandomis)</label>
@@ -24,12 +24,12 @@
                        min="0" />
             </div>
 
-            <button type="button" class="btn btn-success">
-                Išsaugoti
+            <button type="button" class="btn btn-success" disabled>
+                Išsaugoti (dar nerealizuota)
             </button>
 
-            <a asp-controller="PersonalList"
-               asp-action="Index"
+            <a asp-controller="Games"
+               asp-action="PersonalList"
                class="btn btn-secondary">
                 Atgal
             </a>

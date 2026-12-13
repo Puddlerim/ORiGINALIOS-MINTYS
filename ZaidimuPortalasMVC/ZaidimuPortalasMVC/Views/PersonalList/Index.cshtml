@@ -1,4 +1,4 @@
-﻿@{
+@{
     ViewData["Title"] = "Mano žaidimų sąrašas";
 }
 
@@ -10,14 +10,14 @@
 
     <p>Čia bus rodomi žaidimai, kuriuos pridėjote į savo sąrašą.</p>
 
-    <a asp-controller="PersonalList"
-       asp-action="Statistics"
+    <a asp-controller="Statistics"
+       asp-action="Index"
        class="btn btn-primary">
         Statistika
     </a>
 
-    <a asp-controller="PersonalList"
-       asp-action="Edit"
+    <a asp-controller="Games"
+       asp-action="EditPersonalEntry"
        class="btn btn-warning">
         Redaguoti
     </a>
@@ -56,8 +56,8 @@
 
                         <hr />
 
-                        <a asp-controller="PersonalList"
-                           asp-action="PlayTime"
+                        <a asp-controller="PlayTime"
+                           asp-action="Index"
                            asp-route-id="@game.Id"
                            class="btn btn-success">
                             Įvesti žaidimo laiką

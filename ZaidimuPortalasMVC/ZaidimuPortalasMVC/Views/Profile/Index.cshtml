@@ -1,4 +1,4 @@
-﻿@{
+@{
     ViewData["Title"] = "Mano profilis";
 }
 
@@ -6,28 +6,24 @@
     <h1>Mano profilis</h1>
 
     <div class="text-center mt-4 mb-4">
-        <img src="https://ui-avatars.com/api/?name=User&size=150"
-             alt="Profilio nuotrauka"
-             class="rounded-circle border"
-             width="150"
-             height="150" />
+        <div class="rounded-circle border mx-auto d-flex align-items-center justify-content-center bg-light" style="width:150px;height:150px" aria-label="Profilio nuotrauka">Profilis</div>
     </div>
 
     <hr/>
 
     <h3>Sveiki, @User.Identity?.Name!</h3>
 
-    <p>MI BOMBOOOOOOOOO</p>
+    
 </div>
 
-<a asp-controller="PersonalList"
-   asp-action="Index"
+<a asp-controller="Games"
+   asp-action="PersonalList"
    class="btn btn-primary mt-3">
     Mano žaidimų sąrašas
 </a>
 
-<a asp-controller="Profiles"
-   asp-action="Index"
+<a asp-controller="Profile"
+   asp-action="Users"
    class="btn btn-info mt-3">
     Naudotojų profiliai
 </a>
@@ -50,9 +46,7 @@
     Redaguoti profilį
 </a>
  
-<button type="button" class="btn btn-outline-success mt-3">
-    Eksportuoti profilį į PDF
-</button>
+<button type="button" class="btn btn-outline-success mt-3" disabled>Eksportuoti profilį į PDF (dar nerealizuota)</button>
 
 <a asp-controller="Friends"
    asp-action="SimilarUsers"

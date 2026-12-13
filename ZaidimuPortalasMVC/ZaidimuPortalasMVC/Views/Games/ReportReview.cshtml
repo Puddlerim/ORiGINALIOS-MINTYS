@@ -1,4 +1,4 @@
-﻿@model ZaidimuPortalasMVC.Models.Complaint
+@model ZaidimuPortalasMVC.Models.Complaint
 
 @{
     ViewData["Title"] = "Skųsti atsiliepimą";
@@ -6,16 +6,14 @@
 
 <h1>Skųsti atsiliepimą</h1>
 
-<form asp-action="ReportReview" method="post">
+<form asp-controller="Complaints" asp-action="ReportReview" method="post">
 
     @Html.AntiForgeryToken()
+    <div asp-validation-summary="All" class="text-danger"></div>
 
     <input type="hidden" asp-for="ReviewId" />
 
-    <div style="margin-bottom: 15px;">
-        <label>Vartotojo vardas</label>
-        <input asp-for="Username" required />
-    </div>
+    <p>Naudotojas: @User.Identity?.Name</p>
 
     <div style="margin-bottom: 15px;">
         <label>Skundo priežastis</label>

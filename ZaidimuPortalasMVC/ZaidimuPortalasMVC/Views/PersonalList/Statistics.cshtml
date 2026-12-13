@@ -1,4 +1,4 @@
-﻿@model List<ZaidimuPortalasMVC.Models.Game>
+@model List<ZaidimuPortalasMVC.Models.Game>
 @{
     ViewData["Title"] = "Asmeninio sąrašo statistika";
 }
@@ -25,7 +25,7 @@
             <div class="card shadow-sm">
                 <div class="card-body text-center">
                     <h5>Bendras žaidimo laikas</h5>
-                    <h2>240 val.</h2>
+                    <h2>Dar neskaičiuojama</h2>
                 </div>
             </div>
         </div>
@@ -34,15 +34,15 @@
             <div class="card shadow-sm">
                 <div class="card-body text-center">
                     <h5>Vidutinis žaidimo laikas</h5>
-                    <h2>120 val.</h2>
+                    <h2>Dar neskaičiuojama</h2>
                 </div>
             </div>
         </div>
 
     </div>
 
-    <a asp-controller="PersonalList"
-       asp-action="Index"
+    <a asp-controller="Games"
+       asp-action="PersonalList"
        class="btn btn-secondary mt-3">
         Grįžti į mano žaidimų sąrašą
     </a>

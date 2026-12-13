@@ -1,4 +1,4 @@
-﻿@model ZaidimuPortalasMVC.Models.Game
+@model ZaidimuPortalasMVC.Models.Game
 
 @{
     ViewData["Title"] = Model.Pavadinimas;
@@ -27,7 +27,7 @@
 
 <hr />
 
-<a href="/Games/CreateReview/@Model.Id">
+<a href="/Reviews/CreateReview/@Model.Id">
     Rašyti atsiliepimą
 </a>
 
@@ -56,20 +56,25 @@ else
             
             <div class="d-flex flex-wrap gap-2 mt-3">
 
-                <a href="/Games/EditReview/@review.Id"
+                @if (User.Identity?.Name == (string)review.Username)
+                {
+                <a href="/Reviews/EditReview/@review.Id"
                    class="btn btn-outline-primary btn-sm">
                     Redaguoti atsiliepimą
                 </a>
+                }
 
-                <a href="/Games/ReportReview/@review.Id"
+                <a href="/Complaints/ReportReview/@review.Id"
                    class="btn btn-outline-secondary btn-sm">
                     Skųsti atsiliepimą
                 </a>
 
-                <button type="button"
-                        class="btn btn-outline-danger btn-sm">
-                    Ištrinti atsiliepimą
-                </button>
+                @if (User.Identity?.Name == (string)review.Username)
+                {
+                    <form asp-controller="Reviews" asp-action="Delete" asp-route-id="@review.Id" method="post" onsubmit="return confirm('Ištrinti atsiliepimą?');">
+                        <button type="submit" class="btn btn-outline-danger btn-sm">Ištrinti atsiliepimą</button>
+                    </form>
+                }
 
             </div>
 

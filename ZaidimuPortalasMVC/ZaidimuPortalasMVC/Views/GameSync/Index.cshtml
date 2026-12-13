@@ -1,4 +1,4 @@
-﻿@{
+@{
     ViewData["Title"] = "Žaidimų API sąsaja";
 }
 
@@ -37,8 +37,8 @@
         </div>
     </div>
 
-    <a asp-controller="Home"
-       asp-action="Index"
+    <a asp-controller="Games"
+       asp-action="Home"
        class="btn btn-secondary mt-3">
         Grįžti į pagrindinį
     </a>
@@ -50,7 +50,7 @@
 
         document.getElementById("syncResult").innerHTML =
             '<div class="alert alert-info">' +
-            'API sinchronizavimas tikrai įvyko.' +
+            'API sinchronizavimas dar nerealizuotas.' +
             '</div>';
 
     });

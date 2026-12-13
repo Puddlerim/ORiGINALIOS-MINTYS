@@ -1,0 +1,26 @@
+@model List<ZaidimuPortalasMVC.Models.Game>
+<section class="card p-3 mb-3" aria-label="Žaidimų filtrai">
+    <div class="row g-2">
+        <div class="col-md-4"><label for="filter-name">Pavadinimas</label><input id="filter-name" class="form-control" type="search" /></div>
+        <div class="col-md-4"><label for="filter-genre">Žanras</label><select id="filter-genre" class="form-select"><option value="">Visi</option>@foreach (var genre in Model.SelectMany(g => g.Zanrai).Distinct().OrderBy(x => x)) { <option value="@genre">@genre</option> }</select></div>
+        <div class="col-md-4"><label for="filter-platform">Platforma</label><select id="filter-platform" class="form-select"><option value="">Visos</option>@foreach (var platform in Model.SelectMany(g => g.Platformos).Distinct().OrderBy(x => x)) { <option value="@platform">@platform</option> }</select></div>
+    </div>
+    <p id="filter-count" class="small mt-2 mb-0" aria-live="polite"></p>
+</section>
+<script>
+document.addEventListener('DOMContentLoaded', () => {
+    const name = document.getElementById('filter-name');
+    const genre = document.getElementById('filter-genre');
+    const platform = document.getElementById('filter-platform');
+    function filter() {
+        let count = 0;
+        document.querySelectorAll('.game-item').forEach(item => {
+            const show = item.dataset.title.toLowerCase().includes(name.value.trim().toLowerCase()) && (!genre.value || item.dataset.genres.split('|').includes(genre.value)) && (!platform.value || item.dataset.platforms.split('|').includes(platform.value));
+            item.classList.toggle('d-none', !show);
+            if (show) count++;
+        });
+        document.getElementById('filter-count').textContent = 'Rasta žaidimų: ' + count;
+    }
+    name.addEventListener('input', filter); genre.addEventListener('change', filter); platform.addEventListener('change', filter); filter();
+});
+</script>

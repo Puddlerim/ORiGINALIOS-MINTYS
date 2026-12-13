@@ -1,4 +1,4 @@
-﻿@model List<ZaidimuPortalasMVC.Models.Game>
+@model List<ZaidimuPortalasMVC.Models.Game>
 @{
     ViewData["Title"] = "Asmeninio sąrašo redagavimas";
 }
@@ -31,7 +31,7 @@
                     <strong>Kūrėjas:</strong> @game.Kurejas
                 </p>
                 
-                <form asp-controller="PersonalList"
+                <form asp-controller="Games"
                       asp-action="Remove"
                       method="post">
 
@@ -51,8 +51,8 @@
         </div>
     }
 
-    <a asp-controller="PersonalList"
-       asp-action="Index"
+    <a asp-controller="Games"
+       asp-action="PersonalList"
        class="btn btn-secondary mt-4">
         Grįžti į mano žaidimų sąrašą
     </a>

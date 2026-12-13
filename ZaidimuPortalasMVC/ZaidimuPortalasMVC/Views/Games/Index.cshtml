@@ -1,4 +1,4 @@
-﻿@model List<ZaidimuPortalasMVC.Models.Game>
+@model List<ZaidimuPortalasMVC.Models.Game>
 
 @{
     ViewData["Title"] = "Žaidimai";
@@ -6,9 +6,11 @@
 
 <h1>Žaidimų katalogas</h1>
 
-<p>Imeskit šaibu jei patinka kontentas.</p>
+<p>Peržiūrėkite žaidimus ir papildykite savo asmeninį sąrašą.</p>
+@if (TempData["Error"] is string error) { <div class="alert alert-warning">@error</div> }
+<partial name="_Filters" model="Model" />
 
-<a href="/Games/Recommendations">
+<a asp-controller="Recommendations" asp-action="Index">
     Rekomenduojami žaidimai
 </a>
 
@@ -17,7 +19,7 @@
 <div>
     @foreach (var game in Model)
     {
-        <div style="border: 1px solid #ccc; padding: 15px; margin-bottom: 15px;">
+        <div class="game-item card p-3 mb-3" data-title="@game.Pavadinimas" data-genres="@string.Join("|", game.Zanrai)" data-platforms="@string.Join("|", game.Platformos)">
             <h2>@game.Pavadinimas</h2>
 
             <p>@game.Aprasymas</p>
@@ -32,7 +34,7 @@
 
             <a href="/Games/Details/@game.Id">Peržiūrėti žaidimą</a>
 
-            <form asp-controller="PersonalList"
+            <form asp-controller="Games"
                   asp-action="Add"
                   method="post"
                   style="margin-top: 10px;">

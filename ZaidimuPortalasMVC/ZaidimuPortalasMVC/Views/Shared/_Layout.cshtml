@@ -1,5 +1,5 @@
-﻿<!DOCTYPE html>
-<html lang="en">
+<!DOCTYPE html>
+<html lang="lt">
 <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
@@ -16,8 +16,8 @@
             <div class="container-fluid">
                 <a class="navbar-brand d-flex align-items-center gap-2"
                    asp-area=""
-                   asp-controller="Home"
-                   asp-action="Index">
+                   asp-controller="Games"
+                   asp-action="Home">
 
                     <img src="~/favicon.png"
                          alt="Cat"
@@ -28,23 +28,23 @@
                     Žaidimų portalas
                 </a>
                 <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target=".navbar-collapse" aria-controls="navbarSupportedContent"
-                        aria-expanded="false" aria-label="Toggle navigation">
+                        aria-expanded="false" aria-label="Atverti navigaciją">
                     <span class="navbar-toggler-icon"></span>
                 </button>
                 <div class="navbar-collapse collapse d-sm-inline-flex justify-content-between">
                     <ul class="navbar-nav flex-grow-1">
                         <li class="nav-item">
                             <a class="nav-link text-dark"
-                               asp-controller="Home"
+                               asp-controller="Friends"
                                asp-action="Notifications">
                                 Pranešimai
                             </a>
                         </li>
                         <li class="nav-item">
-                            <a class="nav-link text-dark" asp-area="" asp-controller="Home" asp-action="Index">Home</a>
+                            <a class="nav-link text-dark" asp-area="" asp-controller="Games" asp-action="Home">Pagrindinis</a>
                         </li>
                         <li class="nav-item">
-                            <a class="nav-link text-dark" asp-area="" asp-controller="Home" asp-action="Privacy">Privacy</a>
+                            <a class="nav-link text-dark" asp-area="" asp-controller="Games" asp-action="Index">Žaidimai</a>
                         </li>
                         <li class="nav-item">
                             <a class="nav-link text-dark"
@@ -55,8 +55,8 @@
                         </li>
                         <li class="nav-item">
                             <a class="nav-link text-dark"
-                               asp-controller="GameSync"
-                               asp-action="Index">
+                               asp-controller="Games"
+                               asp-action="Sync">
                                 Žaidimų API
                             </a>
                         </li>

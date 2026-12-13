@@ -1,4 +1,4 @@
-﻿@model ZaidimuPortalasMVC.Models.Review
+@model ZaidimuPortalasMVC.Models.Review
 
 @{
     ViewData["Title"] = "Rašyti atsiliepimą";
@@ -8,16 +8,14 @@
 
 <h3>@Model.GameName</h3>
 
-<form asp-action="CreateReview" method="post">
+<form asp-controller="Reviews" asp-action="CreateReview" method="post">
 
     @Html.AntiForgeryToken()
+    <div asp-validation-summary="All" class="text-danger"></div>
 
     <input type="hidden" asp-for="GameId" />
 
-    <div style="margin-bottom: 15px;">
-        <label>Vartotojo vardas</label>
-        <input asp-for="Username" required />
-    </div>
+    <p>Naudotojas: @User.Identity?.Name</p>
 
     <div style="margin-bottom: 15px;">
         <label>Įvertinimas (1–10)</label>
@@ -35,6 +33,6 @@
 
 <br />
 
-<a asp-action="Details" asp-route-id="@Model.GameId">
+<a asp-controller="Games" asp-action="Details" asp-route-id="@Model.GameId">
     Grįžti į žaidimą
 </a>
