@@ -1,4 +1,7 @@
 <Project Sdk="Microsoft.NET.Sdk.Web">
 <PropertyGroup><TargetFramework>net10.0</TargetFramework><Nullable>enable</Nullable><ImplicitUsings>enable</ImplicitUsings><UserSecretsId>isp-design-v2-20261213</UserSecretsId></PropertyGroup>
-<ItemGroup><PackageReference Include="MySqlConnector" Version="3.0.0"/><PackageReference Include="Dapper" Version="2.1.100"/><PackageReference Include="QuestPDF" Version="2025.7.0"/></ItemGroup>
+<ItemGroup><PackageReference Include="MySqlConnector" Version="3.0.0" /><PackageReference Include="Dapper" Version="2.1.100" /><PackageReference Include="QuestPDF" Version="2025.7.0" /></ItemGroup>
+<ItemGroup>
+  <Folder Include="ZaidimuPortalasMVC\" />
+</ItemGroup>
 </Project>
