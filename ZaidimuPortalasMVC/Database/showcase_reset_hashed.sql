@@ -42,12 +42,12 @@ START TRANSACTION;
 INSERT INTO Kurejai VALUES ('Eric','Barone',NULL,1),('Gabe','Newell',NULL,2),('Hidetaka','Miyazaki',NULL,3),('Lucas','Pope',NULL,4),('Toby','Fox',NULL,5),('Greg','Kasavin',NULL,6),('Markus','Persson',NULL,7),('Matt','Thorson',NULL,8);
 INSERT INTO Leidejai VALUES ('ConcernedApe',NULL,1),('Valve',NULL,2),('Bandai Namco Entertainment',NULL,3),('3909',NULL,4),('Toby Fox',NULL,5),('Supergiant Games',NULL,6),('Mojang Studios',NULL,7),('Maddy Makes Games',NULL,8);
 INSERT INTO Naudotojai VALUES
-('2026-09-01','admin','Administratorius','admin@example.test','adminshowcase','2026-12-14','Sistemos administratorius.',NULL,1,1,'administratorius'),
-('2026-09-02','redaktorius','Gabija','editor@example.test','editorshowcase','2026-12-14','Žaidimų katalogo redaktorė.',NULL,1,2,'redaktorius'),
-('2026-09-03','matas','Matas','matas@example.test','playershowcase','2026-12-14','Mėgstu RPG ir nuotykius.',NULL,1,3,'naudotojas'),
-('2026-09-04','ieva','Ieva','ieva@example.test','ievashowcase','2026-12-13','Jaukūs žaidimai ir galvosūkiai.',NULL,1,4,'naudotojas'),
-('2026-09-05','rokas','Rokas','rokas@example.test','rokasshowcase','2026-12-12','Veiksmo žaidimų gerbėjas.',NULL,1,5,'naudotojas'),
-('2026-09-06','ugne','Ugnė','ugne@example.test','ugneshowcase',NULL,NULL,NULL,0,6,'naudotojas');
+('2026-09-01','admin','Administratorius','admin@example.test','AQAAAAIAAYagAAAAEB7tzbC8YVEuNjqRlpya2hfPEBJY3sbVgfDH6BhE+FIpqTi2ZBCTJc443H2XeGfmGw==','2026-12-14','Sistemos administratorius.',NULL,1,1,'administratorius'),
+('2026-09-02','redaktorius','Gabija','editor@example.test','AQAAAAIAAYagAAAAEP4IdCn4CqjoZVnDxAM9I/MjG42oVNboVe2ddAEF+6UghweFuijyst8DFQCKJAUwvA==','2026-12-14','Žaidimų katalogo redaktorė.',NULL,1,2,'redaktorius'),
+('2026-09-03','matas','Matas','matas@example.test','AQAAAAIAAYagAAAAEPdnt1Q/qi6+UWGGlgorD0yPZzLAga4lTgabpnqbGXEFTc+buN1qNWlLsGPSrfht9A==','2026-12-14','Mėgstu RPG ir nuotykius.',NULL,1,3,'naudotojas'),
+('2026-09-04','ieva','Ieva','ieva@example.test','AQAAAAIAAYagAAAAENki5jaSsjSkPw9n8/14JbF8/h2H8VTeFE7KqKQrA0qvkjlrR4e56ulBHsgJXtUMJw==','2026-12-13','Jaukūs žaidimai ir galvosūkiai.',NULL,1,4,'naudotojas'),
+('2026-09-05','rokas','Rokas','rokas@example.test','AQAAAAIAAYagAAAAEFbyyPkgIs1D9Hv+ciw631Qn12JX3XU9nVRtNtbXFQa0herMa7K9hC2GO8FV5C39sQ==','2026-12-12','Veiksmo žaidimų gerbėjas.',NULL,1,5,'naudotojas'),
+('2026-09-06','ugne','Ugnė','ugne@example.test','AQAAAAIAAYagAAAAEMvxvkHKERcTsX6akQzEXO9NjUqxwct2q56vp4MjHCCi41VOt+12PmDMlLtKB4Zjww==',NULL,NULL,NULL,0,6,'naudotojas');
 INSERT INTO Platformos VALUES ('Windows','Microsoft','1985-11-20',1),('PlayStation 4','Sony','2013-11-15',2),('Nintendo Switch','Nintendo','2017-03-03',3),('Xbox One','Microsoft','2013-11-22',4),('PlayStation 5','Sony','2020-11-12',5);
 INSERT INTO Zanrai VALUES ('RPG','Vaidmenų žaidimai',1),('Veiksmo','Greita kova ir iššūkiai',2),('Simuliacija','Virtualaus gyvenimo modeliavimas',3),('Galvosūkiai','Loginės užduotys',4),('Nuotykių','Tyrinėjimas ir istorija',5),('Platformeriai','Šuoliai ir kliūtys',6),('Roguelike','Pakartotiniai bandymai',7),('Sandbox','Atviras kūrybinis pasaulis',8);
 INSERT INTO Zaidimai VALUES
